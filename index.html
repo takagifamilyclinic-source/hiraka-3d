@@ -1,0 +1,1944 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>平鹿町 3D</title>
+    <style>
+      :root {
+        --ink: #e9e6df;
+        --dim: #8d8a84;
+        --line: rgba(233, 230, 223, 0.18);
+        --accent: #e0a35a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #050506;
+        color: var(--ink);
+        overflow: hidden;
+        font-family:
+          "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", "Meiryo", sans-serif;
+      }
+      canvas#gl {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+        cursor: grab;
+      }
+      canvas#gl.drag {
+        cursor: grabbing;
+      }
+      .title {
+        position: fixed;
+        left: 34px;
+        top: 28px;
+        pointer-events: none;
+      }
+      .title h1 {
+        margin: 0;
+        font-family:
+          "BIZ UDPMincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+        font-weight: 500;
+        font-size: 44px;
+        letter-spacing: 0.22em;
+        line-height: 1;
+      }
+      .title p {
+        margin: 14px 0 0;
+        font-size: 12px;
+        letter-spacing: 0.28em;
+        color: var(--dim);
+        white-space: nowrap;
+      }
+      .title p b {
+        color: var(--ink);
+        font-weight: 400;
+      }
+      .stats {
+        position: fixed;
+        right: 34px;
+        top: 32px;
+        text-align: right;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        color: var(--dim);
+        line-height: 2;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .stats b {
+        color: var(--ink);
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+      }
+      .lbl {
+        position: fixed;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+        white-space: nowrap;
+        opacity: 0;
+        transition: opacity 0.5s;
+      }
+      .lbl i {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 1px;
+        height: 34px;
+        background: linear-gradient(
+          to top,
+          rgba(255, 255, 255, 0),
+          rgba(255, 255, 255, 0.9)
+        );
+      }
+      .lbl span {
+        position: absolute;
+        left: 7px;
+        bottom: 24px;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: #fff;
+        text-shadow:
+          0 0 6px #000,
+          0 0 3px #000,
+          0 0 2px #000;
+      }
+      .compass {
+        position: fixed;
+        left: 38px;
+        bottom: 150px;
+        width: 46px;
+        height: 46px;
+        pointer-events: none;
+      }
+      .compass .ring {
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+      }
+      .compass .needle {
+        position: absolute;
+        inset: 0;
+      }
+      .compass .needle::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 5px;
+        width: 1px;
+        height: 18px;
+        background: var(--accent);
+      }
+      .compass .needle::after {
+        content: "北";
+        position: absolute;
+        left: 50%;
+        top: -19px;
+        transform: translateX(-50%);
+        font-size: 11px;
+        color: var(--accent);
+      }
+      .panel {
+        position: fixed;
+        left: 34px;
+        right: 34px;
+        bottom: 26px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 14px 30px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+      .ctl {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        color: var(--dim);
+      }
+      .ctl label {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        white-space: nowrap;
+      }
+      .ctl label b {
+        color: var(--ink);
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+      }
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 170px;
+        height: 22px;
+        background: transparent;
+        margin: 0;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 1px;
+        background: rgba(233, 230, 223, 0.4);
+      }
+      input[type="range"]::-moz-range-track {
+        height: 1px;
+        background: rgba(233, 230, 223, 0.4);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: var(--ink);
+        margin-top: -6px;
+        border: 0;
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: var(--ink);
+        border: 0;
+      }
+      .btns {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      button {
+        font: inherit;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        color: var(--ink);
+        background: rgba(10, 10, 11, 0.55);
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        padding: 9px 13px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button:hover {
+        border-color: rgba(233, 230, 223, 0.5);
+      }
+      button.on {
+        color: #0a0a0b;
+        background: var(--ink);
+        border-color: var(--ink);
+      }
+      .credit {
+        margin-left: auto;
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        color: #7a7873;
+        text-align: right;
+        line-height: 1.8;
+      }
+      #msg {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-size: 13px;
+        letter-spacing: 0.2em;
+        color: var(--dim);
+        pointer-events: none;
+        transition: opacity 0.8s;
+        padding: 30px;
+        line-height: 2;
+      }
+      #msg.err {
+        color: #f0b9a8;
+        letter-spacing: 0.04em;
+        white-space: pre-wrap;
+        pointer-events: auto;
+      }
+      .scrim {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 250px;
+        pointer-events: none;
+        background: linear-gradient(
+          to top,
+          rgba(5, 5, 6, 0.95) 0%,
+          rgba(5, 5, 6, 0.84) 48%,
+          rgba(5, 5, 6, 0) 100%
+        );
+      }
+      .scrim.top {
+        top: 0;
+        bottom: auto;
+        height: 170px;
+        background: linear-gradient(
+          to bottom,
+          rgba(5, 5, 6, 0.8) 0%,
+          rgba(5, 5, 6, 0) 100%
+        );
+      }
+      @media (max-width: 760px) {
+        .title {
+          left: 18px;
+          top: 18px;
+        }
+        .title h1 {
+          font-size: 30px;
+        }
+        .title p {
+          font-size: 10px;
+          letter-spacing: 0.16em;
+        }
+        .stats {
+          display: none;
+        }
+        .panel {
+          left: 14px;
+          right: 14px;
+          bottom: 12px;
+          gap: 10px 16px;
+        }
+        input[type="range"] {
+          width: 140px;
+        }
+        .compass {
+          left: 18px;
+          bottom: auto;
+          top: 92px;
+          width: 38px;
+          height: 38px;
+        }
+        .credit {
+          margin-left: 0;
+          text-align: left;
+        }
+        button {
+          padding: 10px 12px;
+        }
+        .scrim {
+          height: 330px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gl"></canvas>
+
+    <div class="scrim"></div>
+    <div class="scrim top"></div>
+    <div class="title">
+      <h1>平鹿町</h1>
+      <p>HIRAKA-MACHI　<b>横手盆地</b>　秋田県横手市</p>
+    </div>
+
+    <div class="stats">
+      建物　<b id="stBld">—</b><br />
+      面数　<b id="stFaces">—</b><br />
+      範囲　<b>約 30 km 四方</b>
+    </div>
+
+    <div id="labels"></div>
+
+    <div class="compass">
+      <div class="ring"></div>
+      <div class="needle" id="needle"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ctl">
+        <label>光の向き <b id="sunTxt">午前</b></label>
+        <input type="range" id="sun" min="0" max="1" step="0.001" value="0.3" />
+      </div>
+      <div class="ctl">
+        <label>高さの強調 <b id="exTxt">×1.5</b></label>
+        <input type="range" id="ex" min="1" max="2.5" step="0.05" value="1.5" />
+      </div>
+      <div class="ctl">
+        <label>表示</label>
+        <div class="btns">
+          <button id="bPhoto">写真</button>
+          <button id="bBld">建物</button>
+          <button id="bBorder">町の範囲</button>
+          <button id="bLabel">字名</button>
+          <button id="bAuto">自動回転</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label>視点</label>
+        <div class="btns">
+          <button data-view="basin">盆地ごと</button>
+          <button data-view="town">平鹿町</button>
+          <button data-view="core">浅舞のまちなか</button>
+          <button data-view="top">真上</button>
+        </div>
+      </div>
+      <div class="credit">
+        ドラッグで回転・右ドラッグ（2本指）で移動・ホイール（ピンチ）で拡大<br />
+        国土地理院の標高タイル・シームレス空中写真・地理院地図Vector（建物の外形）、e-Stat
+        の境界データを加工して作成<br />
+        建物の高さは種類ごとの仮の値です（実測ではありません）　版 1
+      </div>
+    </div>
+
+    <div id="msg">地形と写真を読み込み中…</div>
+
+    <script src="hiraka-dem.js"></script>
+    <script src="hiraka-photo-outer.js"></script>
+    <script>
+      // タブレット・スマホは軽い写真（4096画素）、PCは細かい写真（8192画素）を読む
+      window.HIRAKA_LIGHT =
+        window.matchMedia("(pointer: coarse)").matches ||
+        Math.min(innerWidth, innerHeight) < 700 ||
+        /[?&]light\b/.test(location.search);
+      document.write(
+        '<script src="hiraka-photo-inner' +
+          (window.HIRAKA_LIGHT ? "-s" : "") +
+          '.js"><\/script>',
+      );
+    </script>
+    <script src="hiraka-buildings.js"></script>
+    <script src="hiraka-meta.js"></script>
+    <script>
+      (function () {
+        "use strict";
+
+        var msg = document.getElementById("msg");
+        function fail(text) {
+          msg.className = "err";
+          msg.style.opacity = 1;
+          msg.textContent = "うまく表示できませんでした。\n" + text;
+        }
+        window.addEventListener("error", function (e) {
+          fail(String(e.message || e));
+        });
+
+        var DEM = window.HIRAKA_DEM,
+          META = window.HIRAKA_META,
+          BLD = window.HIRAKA_BLD;
+        if (
+          !DEM ||
+          !META ||
+          !BLD ||
+          !window.HIRAKA_PHOTO_OUTER ||
+          !window.HIRAKA_PHOTO_INNER
+        ) {
+          fail(
+            "データのファイル（hiraka-*.js）が足りません。index.html と同じフォルダに5つ置いてください。",
+          );
+          return;
+        }
+
+        var qs = new URLSearchParams(location.search);
+        var canvas = document.getElementById("gl");
+        var gl = canvas.getContext("webgl2", {
+          antialias: true,
+          alpha: false,
+          stencil: true,
+          powerPreference: "high-performance",
+        });
+        if (!gl) {
+          fail(
+            "このブラウザは WebGL2 に対応していません。Chrome か Edge の新しい版で開いてください。",
+          );
+          return;
+        }
+
+        var S = DEM.size;
+        var WORLD_M = S * DEM.metersPerPixel; // 外側の一辺[m]
+        var INNER_M = WORLD_M / 2; // 内側（建物・細かい写真）の一辺[m]
+        var floatLinear = !!gl.getExtension("OES_texture_float_linear");
+        var aniso = gl.getExtension("EXT_texture_filter_anisotropic");
+        var maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+        var coarse = !!window.HIRAKA_LIGHT;
+        var MESH = parseInt(qs.get("mesh"), 10) || (coarse ? 448 : 704);
+
+        // ───────────────────────── シェーダ
+        var HGT = floatLinear
+          ? "float hgt(vec2 uv){ return textureLod(uH, uv, 0.0).r; }\n"
+          : "float hgt(vec2 uv){ vec2 c = textureLod(uH, uv, 0.0).rg; return (c.r*65280.0 + c.g*255.0)*0.05 - 2.0; }\n";
+
+        // 写真・光・仕上げ（地面と建物で共通）
+        var COMMON =
+          "uniform sampler2D uPO; uniform sampler2D uPI; uniform sampler2D uMask;\n" +
+          "uniform vec3 uSun; uniform float uPhoto, uBorder;\n" +
+          "float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n" +
+          "vec3 aces(vec3 x){ return clamp((x*(2.51*x + 0.03)) / (x*(2.43*x + 0.59) + 0.14), 0.0, 1.0); }\n" +
+          "vec3 photo(vec2 uv){\n" +
+          "  vec2 iu = (uv - 0.25) * 2.0; vec2 e = min(iu, 1.0 - iu);\n" +
+          "  float k = smoothstep(0.0, 0.07, min(e.x, e.y));\n" +
+          "  vec3 a = texture(uPO, uv).rgb; vec3 b = texture(uPI, clamp(iu, 0.0, 1.0)).rgb;\n" +
+          "  return mix(a, b, k);\n" +
+          "}\n" +
+          "vec3 sunCol(){ float low = smoothstep(0.03, 0.55, uSun.y); return mix(vec3(1.0, 0.72, 0.48), vec3(1.0, 0.97, 0.92), low); }\n" +
+          "vec3 ambCol(){ float low = smoothstep(0.03, 0.55, uSun.y); return mix(vec3(0.20, 0.25, 0.36), vec3(0.30, 0.37, 0.48), low); }\n" +
+          "vec3 litPhoto(vec3 alb, vec3 n, float sh, float ao){\n" +
+          "  float fl = max(uSun.y, 0.30);\n" +
+          "  float ndl = min(max(dot(n, uSun), 0.0) / fl, 1.9);\n" +
+          "  alb = max(mix(vec3(dot(alb, vec3(0.3, 0.55, 0.15))), alb, 1.3), 0.0);\n" +
+          "  return alb * (sunCol() * ndl * sh * 0.80 + ambCol() * (0.45 + 0.55 * n.y) * ao * 0.9) * uExpo;\n" +
+          "}\n" +
+          "vec3 litClay(vec3 alb, vec3 n, float sh, float ao){\n" +
+          "  float low = smoothstep(0.03, 0.55, uSun.y);\n" +
+          "  float ndl = max(dot(n, uSun), 0.0);\n" +
+          "  vec3 bounce = vec3(0.30, 0.24, 0.18) * max(dot(n, normalize(vec3(-uSun.x, 0.35, -uSun.z))), 0.0) * 0.22;\n" +
+          "  return alb * (sunCol() * mix(1.75, 1.2, low) * ndl * sh + (ambCol() * 0.34 * (0.45 + 0.55 * n.y) + bounce) * ao);\n" +
+          "}\n" +
+          "vec3 townMask(vec3 col, vec2 uv){\n" +
+          "  vec2 iu = (uv - 0.25) * 2.0; vec2 e = min(iu, 1.0 - iu);\n" +
+          "  float inb = step(0.0, min(e.x, e.y));\n" +
+          "  vec4 mk = texture(uMask, clamp(iu, 0.0, 1.0)) * inb;\n" +
+          "  float g = dot(col, vec3(0.3, 0.55, 0.15));\n" +
+          "  vec3 outc = mix(col, vec3(g), 0.55) * 0.5;\n" +
+          "  col = mix(col, mix(outc, col, mk.r), uBorder);\n" +
+          "  return mix(col, vec3(1.25, 0.86, 0.42), mk.g * uBorder * 0.85);\n" +
+          "}\n" +
+          "vec3 finish(vec3 col){ col = aces(col * 0.95); col = pow(col, vec3(1.0 / 2.2)); return col + (hash(gl_FragCoord.xy) - 0.5) / 255.0; }\n";
+
+        var VS =
+          "#version 300 es\n" +
+          "precision highp float; precision highp sampler2D;\n" +
+          "layout(location=0) in vec3 aPos;\n" +
+          "uniform sampler2D uH; uniform mat4 uVP; uniform float uHS;\n" +
+          "out vec2 vUv; out vec3 vW;\n" +
+          HGT +
+          "void main(){\n" +
+          "  vec2 uv = aPos.xy;\n" +
+          "  float y = max(hgt(uv), 0.0) * uHS;\n" +
+          "  if (aPos.z > 0.5) y = -0.03;\n" +
+          "  vW = vec3(uv.x - 0.5, y, uv.y - 0.5);\n" +
+          "  vUv = uv;\n" +
+          "  gl_Position = uVP * vec4(vW, 1.0);\n" +
+          "}\n";
+
+        var FS =
+          "#version 300 es\n" +
+          "precision highp float; precision highp sampler2D;\n" +
+          "in vec2 vUv; in vec3 vW;\n" +
+          "uniform sampler2D uH; uniform sampler2D uAO; uniform sampler2D uSh;\n" +
+          "uniform float uHS, uTexel, uContour, uRise, uWall, uExpo;\n" +
+          "out vec4 o;\n" +
+          HGT +
+          COMMON +
+          "void main(){\n" +
+          "  vec3 col;\n" +
+          "  if (uWall > 0.5) {\n" +
+          "    float hm = vW.y / max(uHS, 1e-6);\n" +
+          "    float g = smoothstep(-0.03, 0.02, vW.y);\n" +
+          "    col = mix(vec3(0.012, 0.012, 0.014), vec3(0.045, 0.043, 0.041), g);\n" +
+          "    float c = hm / 500.0; float ln = 1.0 - min(abs(fract(c - 0.5) - 0.5) / max(fwidth(c), 1e-5), 1.0);\n" +
+          "    col += vec3(0.05) * ln * step(0.0, vW.y);\n" +
+          "  } else {\n" +
+          "    float e = uTexel;\n" +
+          "    float h = max(hgt(vUv), 0.0);\n" +
+          "    float hl = max(hgt(vUv - vec2(e, 0.0)), 0.0), hr = max(hgt(vUv + vec2(e, 0.0)), 0.0);\n" +
+          "    float hn = max(hgt(vUv - vec2(0.0, e)), 0.0), hs = max(hgt(vUv + vec2(0.0, e)), 0.0);\n" +
+          "    vec3 n = normalize(vec3((hl - hr) * uHS, 2.0 * e, (hn - hs) * uHS));\n" +
+          "    float ao = mix(1.0, texture(uAO, vUv).r, uRise);\n" +
+          "    float sh = texture(uSh, vUv).r;\n" +
+          "    vec3 ph = photo(vUv);\n" +
+          "    vec3 cp = litPhoto(ph, n, sh, pow(ao, 1.4));\n" +
+          "    vec3 cc = litClay(vec3(0.54, 0.525, 0.50), n, sh, pow(ao, 2.2));\n" +
+          "    col = mix(cc, cp, uPhoto);\n" +
+          "    float c1 = h / 100.0, c5 = h / 500.0;\n" +
+          "    float w1 = fwidth(c1), w5 = fwidth(c5);\n" +
+          "    float l1 = (1.0 - min(abs(fract(c1 - 0.5) - 0.5) / max(w1, 1e-5), 1.0)) * (1.0 - smoothstep(0.25, 0.6, w1));\n" +
+          "    float l5 = 1.0 - min(abs(fract(c5 - 0.5) - 0.5) / max(w5 * 1.6, 1e-5), 1.0);\n" +
+          "    float ln = max(l1 * 0.55, l5 * 0.9) * uContour * step(1.0, h);\n" +
+          "    col = mix(col, col * 0.22 + vec3(0.02, 0.016, 0.01), ln);\n" +
+          "    col = townMask(col, vUv);\n" +
+          "  }\n" +
+          "  o = vec4(finish(col), 1.0);\n" +
+          "}\n";
+
+        // 建物（外形を押し出した箱）。uShadow=1 のときは地面へ落とした影として描く
+        var B_VS =
+          "#version 300 es\n" +
+          "precision highp float; precision highp sampler2D;\n" +
+          "layout(location=0) in vec2 aP; layout(location=1) in vec2 aC;\n" +
+          "layout(location=2) in vec2 aN; layout(location=3) in vec2 aF;\n" +
+          "uniform sampler2D uH; uniform sampler2D uSh; uniform mat4 uVP; uniform vec3 uSunV;\n" +
+          "uniform float uHS, uBS, uShadow;\n" +
+          "out vec2 vUv; out vec2 vC; out vec3 vN; out float vT; out float vRoof; out float vSh;\n" +
+          HGT +
+          "void main(){\n" +
+          "  vec2 uv = 0.25 + aP * 0.5; vec2 c = 0.25 + aC * 0.5;\n" +
+          "  float g = max(hgt(c), 0.0) * uHS;\n" +
+          "  float top = step(0.5, aF.x), roof = step(1.5, aF.x);\n" +
+          "  float hw = aF.y * 0.25 * uBS;\n" +
+          "  float y = g + mix(-3.0 * uBS, hw, top);\n" +
+          "  vSh = textureLod(uSh, c, 0.0).r;\n" +
+          "  if (uShadow > 0.5) {\n" +
+          "    uv += -uSunV.xz * hw * top / max(uSunV.y, 0.12);\n" +
+          "    y = max(hgt(uv), 0.0) * uHS + 0.45 * uBS;\n" +
+          "  }\n" +
+          "  vUv = uv; vC = c; vT = top; vRoof = roof;\n" +
+          "  vN = roof > 0.5 ? vec3(0.0, 1.0, 0.0) : vec3(aN.x, 0.0, aN.y);\n" +
+          "  gl_Position = uVP * vec4(uv.x - 0.5, y, uv.y - 0.5, 1.0);\n" +
+          "}\n";
+        var B_FS =
+          "#version 300 es\n" +
+          "precision highp float; precision highp sampler2D;\n" +
+          "in vec2 vUv; in vec2 vC; in vec3 vN; in float vT; in float vRoof; in float vSh;\n" +
+          "uniform float uShadow, uExpo;\n" +
+          "out vec4 o;\n" +
+          COMMON +
+          "void main(){\n" +
+          "  if (uShadow > 0.5) { o = vec4(vec3(mix(1.0, 0.55, vSh)), 1.0); return; }\n" +
+          "  vec3 n = normalize(vN);\n" +
+          "  vec3 roofA = photo(vUv) * 1.08;\n" +
+          "  vec3 wallA = mix(photo(vC), vec3(0.80, 0.78, 0.74), 0.62);\n" +
+          "  float aoW = mix(mix(0.5, 1.0, smoothstep(0.15, 1.0, vT)), 1.0, vRoof);\n" +
+          "  vec3 cp = litPhoto(mix(wallA, roofA, vRoof), n, vSh, aoW);\n" +
+          "  vec3 cc = litClay(vec3(0.62, 0.61, 0.59), n, vSh, aoW);\n" +
+          "  vec3 col = townMask(mix(cc, cp, uPhoto), vC);\n" +
+          "  o = vec4(finish(col), 1.0);\n" +
+          "}\n";
+
+        var BG_VS =
+          "#version 300 es\nout vec2 v; void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); v = p; gl_Position = vec4(p * 2.0 - 1.0, 0.999, 1.0); }\n";
+        var BG_FS =
+          "#version 300 es\nprecision highp float; in vec2 v; uniform float uAspect; out vec4 o;\n" +
+          "float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n" +
+          "void main(){ vec2 p = (v - vec2(0.5, 0.52)) * vec2(uAspect, 1.0); float r = length(p);\n" +
+          "  vec3 c = mix(vec3(0.075, 0.078, 0.086), vec3(0.008, 0.008, 0.010), smoothstep(0.0, 0.95, r));\n" +
+          "  c += (hash(gl_FragCoord.xy) - 0.5) / 255.0; o = vec4(c, 1.0); }\n";
+
+        // 山の影は「光・高さが変わったときだけ」地図状に焼き込む
+        var SH_FS =
+          "#version 300 es\n" +
+          "precision highp float; precision highp sampler2D;\n" +
+          "in vec2 v; uniform sampler2D uH; uniform vec3 uSun;\n" +
+          "uniform float uHS, uTop, uTexel; uniform int uSteps; out vec4 o;\n" +
+          HGT +
+          "void main(){\n" +
+          "  float e = uTexel;\n" +
+          "  float h = max(hgt(v), 0.0);\n" +
+          "  float hl = max(hgt(v - vec2(e, 0.0)), 0.0), hr = max(hgt(v + vec2(e, 0.0)), 0.0);\n" +
+          "  float hn = max(hgt(v - vec2(0.0, e)), 0.0), hs = max(hgt(v + vec2(0.0, e)), 0.0);\n" +
+          "  vec3 n = normalize(vec3((hl - hr) * uHS, 2.0 * e, (hn - hs) * uHS));\n" +
+          "  vec3 p = vec3(v.x - 0.5, h * uHS, v.y - 0.5) + n * 0.0007;\n" +
+          "  float res = 1.0; float t = 0.0022;\n" +
+          "  for (int i = 0; i < uSteps; i++){\n" +
+          "    vec3 q = p + uSun * t;\n" +
+          "    if (q.y > uTop || abs(q.x) > 0.5 || abs(q.z) > 0.5) break;\n" +
+          "    float d = q.y - max(hgt(q.xz + 0.5), 0.0) * uHS;\n" +
+          "    res = min(res, 16.0 * d / t);\n" +
+          "    if (res < 0.0) break;\n" +
+          "    t += max(d * 0.55, 0.0011 + t * 0.06);\n" +
+          "  }\n" +
+          "  o = vec4(vec3(smoothstep(0.0, 1.0, clamp(res, 0.0, 1.0))), 1.0);\n" +
+          "}\n";
+
+        function compile(type, src) {
+          var s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+            throw new Error("シェーダの準備に失敗: " + gl.getShaderInfoLog(s));
+          return s;
+        }
+        function program(vs, fs) {
+          var p = gl.createProgram();
+          gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+          gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+          gl.linkProgram(p);
+          if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+            throw new Error("シェーダの準備に失敗: " + gl.getProgramInfoLog(p));
+          var u = {},
+            n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+          for (var i = 0; i < n; i++) {
+            var info = gl.getActiveUniform(p, i);
+            u[info.name] = gl.getUniformLocation(p, info.name);
+          }
+          return { p: p, u: u };
+        }
+
+        var prog, bg, shp, bprog;
+        try {
+          prog = program(VS, FS);
+          bg = program(BG_VS, BG_FS);
+          shp = program(BG_VS, SH_FS);
+          bprog = program(B_VS, B_FS);
+        } catch (e) {
+          fail(e.message);
+          return;
+        }
+
+        // ───────────────────────── 地面のメッシュ
+        function buildGrid(N) {
+          var V = N + 1,
+            pos = new Float32Array(V * V * 2),
+            k = 0;
+          for (var j = 0; j < V; j++)
+            for (var i = 0; i < V; i++) {
+              pos[k++] = i / N;
+              pos[k++] = j / N;
+            }
+          var idx = new Uint32Array(N * N * 6);
+          k = 0;
+          for (j = 0; j < N; j++)
+            for (i = 0; i < N; i++) {
+              var a = j * V + i,
+                b = a + 1,
+                c = a + V,
+                d = c + 1;
+              idx[k++] = a;
+              idx[k++] = c;
+              idx[k++] = b;
+              idx[k++] = b;
+              idx[k++] = c;
+              idx[k++] = d;
+            }
+          var vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+          gl.bindVertexArray(null);
+          return { vao: vao, count: idx.length };
+        }
+        function buildWall(N) {
+          var V = N + 1,
+            pos = new Float32Array(4 * V * 2 * 3),
+            k = 0;
+          function edge(f) {
+            for (var i = 0; i < V; i++) {
+              var uv = f(i / N);
+              pos[k++] = uv[0];
+              pos[k++] = uv[1];
+              pos[k++] = 0;
+              pos[k++] = uv[0];
+              pos[k++] = uv[1];
+              pos[k++] = 1;
+            }
+          }
+          edge(function (t) {
+            return [t, 0];
+          });
+          edge(function (t) {
+            return [1, t];
+          });
+          edge(function (t) {
+            return [1 - t, 1];
+          });
+          edge(function (t) {
+            return [0, 1 - t];
+          });
+          var vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+          gl.bindVertexArray(null);
+          return { vao: vao, per: V * 2 };
+        }
+        var grid,
+          wall,
+          bld = null,
+          bldFaces = 0;
+        function showFaces() {
+          document.getElementById("stFaces").textContent = (
+            MESH * MESH * 2 +
+            bldFaces
+          ).toLocaleString("ja-JP");
+        }
+        function setMesh(n) {
+          MESH = n;
+          grid = buildGrid(n);
+          wall = buildWall(n);
+          showFaces();
+        }
+        setMesh(MESH);
+
+        // ───────────────────────── 建物のメッシュ（外形→屋根＋壁）
+        function earclip(px, py, n, emit) {
+          var idx = [],
+            i,
+            area = 0;
+          for (i = 0; i < n; i++) {
+            var j = (i + 1) % n;
+            area += px[i] * py[j] - px[j] * py[i];
+            idx.push(i);
+          }
+          if (area < 0) idx.reverse();
+          var guard = 0;
+          while (idx.length > 3 && guard++ < 4000) {
+            var m = idx.length,
+              cut = false;
+            for (i = 0; i < m; i++) {
+              var a = idx[(i + m - 1) % m],
+                b = idx[i],
+                c = idx[(i + 1) % m];
+              var ax = px[a],
+                ay = py[a],
+                bx = px[b],
+                by = py[b],
+                cx = px[c],
+                cy = py[c];
+              var cr = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+              if (cr <= 0) continue;
+              var ok = true;
+              for (var q = 0; q < m; q++) {
+                var p = idx[q];
+                if (p === a || p === b || p === c) continue;
+                var x = px[p],
+                  y = py[p];
+                var d1 = (bx - ax) * (y - ay) - (by - ay) * (x - ax),
+                  d2 = (cx - bx) * (y - by) - (cy - by) * (x - bx),
+                  d3 = (ax - cx) * (y - cy) - (ay - cy) * (x - cx);
+                if (d1 >= 0 && d2 >= 0 && d3 >= 0) {
+                  ok = false;
+                  break;
+                }
+              }
+              if (!ok) continue;
+              emit(a, b, c);
+              idx.splice(i, 1);
+              cut = true;
+              break;
+            }
+            if (!cut) break;
+          }
+          for (i = 1; i + 1 < idx.length; i++) emit(idx[0], idx[i], idx[i + 1]);
+          return area;
+        }
+        function buildBuildings() {
+          var bin = atob(BLD.b64),
+            L = bin.length,
+            raw = new Uint8Array(L),
+            i;
+          for (i = 0; i < L; i++) raw[i] = bin.charCodeAt(i);
+          var nv = 0,
+            ni = 0,
+            o = 0,
+            cnt = 0;
+          while (o < L) {
+            var n = raw[o + 1];
+            nv += 5 * n;
+            ni += 9 * n;
+            o += 2 + 4 * n;
+            cnt++;
+          }
+          var buf = new ArrayBuffer(nv * 12),
+            u16 = new Uint16Array(buf),
+            i8 = new Int8Array(buf),
+            u8 = new Uint8Array(buf),
+            idx = new Uint32Array(ni);
+          var v = 0,
+            k = 0,
+            BASE = [6.5, 12, 30, 4.5, 8],
+            px = [],
+            py = [];
+          function put(x, y, cx, cy, nx, nz, flag, hq) {
+            u16[v * 6] = x;
+            u16[v * 6 + 1] = y;
+            u16[v * 6 + 2] = cx;
+            u16[v * 6 + 3] = cy;
+            i8[v * 12 + 8] = nx;
+            i8[v * 12 + 9] = nz;
+            u8[v * 12 + 10] = flag;
+            u8[v * 12 + 11] = hq;
+            return v++;
+          }
+          // 区画（16×16）ごとに並べておき、見えない区画は描かない
+          var offs = [],
+            o2 = 0;
+          while (o2 < L) {
+            n = raw[o2 + 1];
+            var ax = 0,
+              ay = 0;
+            for (i = 0; i < n; i++) {
+              ax += raw[o2 + 2 + i * 4] | (raw[o2 + 3 + i * 4] << 8);
+              ay += raw[o2 + 4 + i * 4] | (raw[o2 + 5 + i * 4] << 8);
+            }
+            offs.push([
+              Math.min(15, (ay / n) >> 12) * 16 + Math.min(15, (ax / n) >> 12),
+              o2,
+            ]);
+            o2 += 2 + 4 * n;
+          }
+          offs.sort(function (a, b) {
+            return a[0] - b[0];
+          });
+          var chunks = [],
+            cur = -1;
+          for (var bi = 0; bi < offs.length; bi++) {
+            if (offs[bi][0] !== cur) {
+              if (chunks.length)
+                chunks[chunks.length - 1].count =
+                  k - chunks[chunks.length - 1].start;
+              cur = offs[bi][0];
+              chunks.push({
+                u: 0.25 + ((cur % 16) + 0.5) / 32,
+                v: 0.25 + (Math.floor(cur / 16) + 0.5) / 32,
+                start: k,
+                count: 0,
+              });
+            }
+            o = offs[bi][1];
+            var t = raw[o];
+            n = raw[o + 1];
+            o += 2;
+            var sx = 0,
+              sy = 0;
+            px.length = py.length = n;
+            for (i = 0; i < n; i++) {
+              px[i] = raw[o] | (raw[o + 1] << 8);
+              py[i] = raw[o + 2] | (raw[o + 3] << 8);
+              sx += px[i];
+              sy += py[i];
+              o += 4;
+            }
+            var cx = Math.round(sx / n),
+              cy = Math.round(sy / n);
+            var first = v;
+            // 屋根
+            var area = earclip(px, py, n, function (a, b, c) {
+              idx[k++] = first + a;
+              idx[k++] = first + b;
+              idx[k++] = first + c;
+            });
+            var m2 =
+              ((Math.abs(area) / 2) * (INNER_M / 65535) * INNER_M) / 65535;
+            var hgt = BASE[t] || 6.5;
+            if (t === 0) {
+              var jit = ((cx * 7 + cy * 13) % 17) / 17;
+              hgt = m2 < 40 ? 3.5 : m2 > 700 ? 9 : 5.6 + jit * 2.4;
+            }
+            var hq = Math.min(255, Math.round(hgt * 4));
+            for (i = 0; i < n; i++) put(px[i], py[i], cx, cy, 0, 0, 2, hq);
+            // 壁
+            var sgn = area >= 0 ? 1 : -1;
+            for (i = 0; i < n; i++) {
+              var j = (i + 1) % n,
+                dx = px[j] - px[i],
+                dy = py[j] - py[i],
+                len = Math.hypot(dx, dy) || 1;
+              var nx = Math.round(((sgn * dy) / len) * 127),
+                nz = Math.round(((-sgn * dx) / len) * 127);
+              var a = put(px[i], py[i], cx, cy, nx, nz, 0, hq),
+                b = put(px[j], py[j], cx, cy, nx, nz, 0, hq),
+                c = put(px[i], py[i], cx, cy, nx, nz, 1, hq),
+                d = put(px[j], py[j], cx, cy, nx, nz, 1, hq);
+              idx[k++] = a;
+              idx[k++] = b;
+              idx[k++] = c;
+              idx[k++] = b;
+              idx[k++] = d;
+              idx[k++] = c;
+            }
+          }
+          var vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 2, gl.UNSIGNED_SHORT, true, 12, 0);
+          gl.enableVertexAttribArray(1);
+          gl.vertexAttribPointer(1, 2, gl.UNSIGNED_SHORT, true, 12, 4);
+          gl.enableVertexAttribArray(2);
+          gl.vertexAttribPointer(2, 2, gl.BYTE, true, 12, 8);
+          gl.enableVertexAttribArray(3);
+          gl.vertexAttribPointer(3, 2, gl.UNSIGNED_BYTE, false, 12, 10);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(
+            gl.ELEMENT_ARRAY_BUFFER,
+            idx.subarray(0, k),
+            gl.STATIC_DRAW,
+          );
+          gl.bindVertexArray(null);
+          if (chunks.length)
+            chunks[chunks.length - 1].count =
+              k - chunks[chunks.length - 1].start;
+          bld = { vao: vao, count: k, chunks: chunks };
+          bldFaces = k / 3;
+          document.getElementById("stBld").textContent =
+            cnt.toLocaleString("ja-JP") + " 棟";
+          showFaces();
+        }
+
+        // ───────────────────────── 行列
+        function perspective(fovy, aspect, n, f) {
+          var t = 1 / Math.tan(fovy / 2);
+          return [
+            t / aspect,
+            0,
+            0,
+            0,
+            0,
+            t,
+            0,
+            0,
+            0,
+            0,
+            (f + n) / (n - f),
+            -1,
+            0,
+            0,
+            (2 * f * n) / (n - f),
+            0,
+          ];
+        }
+        function norm(v) {
+          var l = Math.hypot(v[0], v[1], v[2]) || 1;
+          return [v[0] / l, v[1] / l, v[2] / l];
+        }
+        function cross(a, b) {
+          return [
+            a[1] * b[2] - a[2] * b[1],
+            a[2] * b[0] - a[0] * b[2],
+            a[0] * b[1] - a[1] * b[0],
+          ];
+        }
+        function dot(a, b) {
+          return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        }
+        function lookAt(e, t) {
+          var z = norm([e[0] - t[0], e[1] - t[1], e[2] - t[2]]),
+            x = norm(cross([0, 1, 0], z)),
+            y = cross(z, x);
+          return [
+            x[0],
+            y[0],
+            z[0],
+            0,
+            x[1],
+            y[1],
+            z[1],
+            0,
+            x[2],
+            y[2],
+            z[2],
+            0,
+            -dot(x, e),
+            -dot(y, e),
+            -dot(z, e),
+            1,
+          ];
+        }
+        function mul(a, b) {
+          var o = new Array(16);
+          for (var c = 0; c < 4; c++)
+            for (var r = 0; r < 4; r++)
+              o[c * 4 + r] =
+                a[r] * b[c * 4] +
+                a[4 + r] * b[c * 4 + 1] +
+                a[8 + r] * b[c * 4 + 2] +
+                a[12 + r] * b[c * 4 + 3];
+          return o;
+        }
+
+        // ───────────────────────── 状態
+        var D2R = Math.PI / 180;
+        function w(inner) {
+          return 0.25 + inner * 0.5; // 内側の座標(0..1) → 全体の座標
+        }
+        var core = META.core || META.center;
+        var VIEWS = {
+          basin: { b: 205, p: 24, d: 1.22, u: 0.5, v: 0.5 },
+          town: {
+            b: 200,
+            p: 33,
+            d: 0.46,
+            u: w(META.center[0]),
+            v: w(META.center[1]),
+          },
+          core: { b: 215, p: 27, d: 0.062, u: w(core[0]), v: w(core[1]) },
+        };
+        // b=注視点から見たカメラの方位(北=0・時計回り) p=仰角 d=距離 u,v=注視点
+        var cam = {
+          b: VIEWS.basin.b,
+          p: VIEWS.basin.p,
+          d: VIEWS.basin.d,
+          u: 0.5,
+          v: 0.5,
+        };
+        var tween = null,
+          auto = true,
+          lastTouch = -1e9,
+          everTouched = false,
+          introDone = false;
+        var sunS = 0.3,
+          exag = 1.5,
+          photoOn = 1,
+          photoCur = 1,
+          bldOn = 1,
+          borderOn = 1,
+          borderCur = 0,
+          labelOn = 1,
+          contourCur = 0;
+        var ready = false,
+          t0 = 0,
+          skipRise = qs.has("still");
+        var quality = 0,
+          QUAL = [
+            { dpr: 1.5, mesh: 704 },
+            { dpr: 1.0, mesh: 704 },
+            { dpr: 1.0, mesh: 448 },
+            { dpr: 0.75, mesh: 448 },
+          ];
+        var meshFixed = qs.has("mesh");
+        var bldFar = parseFloat(qs.get("bfar")) || (coarse ? 0.5 : 0.75), // これより遠い区画の建物は描かない
+          shFar = 0.3; // これより遠い区画は建物の影を省く
+        if (coarse) quality = 2;
+        if (qs.get("view")) {
+          var vv = qs.get("view").split(",");
+          if (VIEWS[vv[0]]) {
+            var V0 = VIEWS[vv[0]];
+            cam = { b: V0.b, p: V0.p, d: V0.d, u: V0.u, v: V0.v };
+          } else {
+            vv = vv.map(Number);
+            cam = {
+              b: vv[0],
+              p: vv[1],
+              d: vv[2],
+              u: isNaN(vv[3]) ? 0.5 : vv[3],
+              v: isNaN(vv[4]) ? 0.5 : vv[4],
+            };
+          }
+          auto = false;
+          introDone = true;
+        }
+        if (skipRise) introDone = true;
+        if (qs.get("sun")) sunS = parseFloat(qs.get("sun"));
+        if (qs.has("clay")) photoOn = photoCur = 0;
+        if (qs.has("nobld")) bldOn = 0;
+        if (qs.has("noborder")) borderOn = 0;
+        var EXPO = parseFloat(qs.get("expo")) || 0.66;
+
+        function sunDir(s) {
+          var az = (80 + s * 200) * D2R,
+            el = (5 + 47 * Math.sin(Math.PI * s)) * D2R;
+          return [
+            Math.cos(el) * Math.sin(az),
+            Math.sin(el),
+            -Math.cos(el) * Math.cos(az),
+          ];
+        }
+        function sunLabel(s) {
+          return s < 0.22
+            ? "朝"
+            : s < 0.42
+              ? "午前"
+              : s < 0.58
+                ? "昼"
+                : s < 0.78
+                  ? "午後"
+                  : "夕";
+        }
+
+        // ───────────────────────── 読み込み
+        var texH = gl.createTexture(),
+          texAO = gl.createTexture(),
+          texPO,
+          texPI,
+          texMask;
+        var Hh = null,
+          hMax = 1000;
+        function groundM(u, v) {
+          if (!Hh) return 0;
+          var x = Math.min(S - 1, Math.max(0, Math.floor(u * S))),
+            y = Math.min(S - 1, Math.max(0, Math.floor(v * S)));
+          return Math.max(Hh[y * S + x], 0);
+        }
+        var imgs = {},
+          left = 3;
+        function load(key, src) {
+          var im = new Image();
+          im.onerror = function () {
+            fail("データの画像（" + key + "）を開けませんでした。");
+          };
+          im.onload = function () {
+            imgs[key] = im;
+            if (--left === 0) start();
+          };
+          im.src = src;
+        }
+        load("dem", DEM.src);
+        load("outer", window.HIRAKA_PHOTO_OUTER);
+        load("inner", window.HIRAKA_PHOTO_INNER);
+
+        function start() {
+          try {
+            setup();
+            buildBuildings();
+          } catch (e) {
+            fail(String(e.message || e));
+            return;
+          }
+          ready = true;
+          t0 = performance.now();
+          msg.style.opacity = 0;
+        }
+
+        function photoTex(im, big) {
+          var small = Math.min(innerWidth, innerHeight) < 700;
+          var lim = Math.min(
+              maxTex,
+              small ? 2048 : coarse ? 4096 : big ? 8192 : 4096,
+            ),
+            src = im;
+          if (im.width > lim) {
+            var c = document.createElement("canvas");
+            c.width = c.height = lim;
+            c.getContext("2d").drawImage(im, 0, 0, lim, lim);
+            src = c;
+          }
+          var t = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.SRGB8_ALPHA8,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            src,
+          );
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(
+            gl.TEXTURE_2D,
+            gl.TEXTURE_MIN_FILTER,
+            gl.LINEAR_MIPMAP_LINEAR,
+          );
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          if (aniso)
+            gl.texParameterf(
+              gl.TEXTURE_2D,
+              aniso.TEXTURE_MAX_ANISOTROPY_EXT,
+              Math.min(
+                8,
+                gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT),
+              ),
+            );
+          return t;
+        }
+
+        function setup() {
+          var cv = document.createElement("canvas");
+          cv.width = cv.height = S;
+          var ctx = cv.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(imgs.dem, 0, 0);
+          var d = ctx.getImageData(0, 0, S, S).data;
+          var H = new Float32Array(S * S),
+            best = -1;
+          for (var i = 0; i < S * S; i++) {
+            var h = (d[i * 4] * 256 + d[i * 4 + 1]) * 0.05 - 2;
+            H[i] = h;
+            if (h > best) best = h;
+          }
+          if (Math.abs(best - DEM.max) > 2)
+            throw new Error(
+              "標高データの値が想定外です（最高点 " +
+                best.toFixed(0) +
+                " m）。",
+            );
+          Hh = H;
+          hMax = best;
+
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+          gl.bindTexture(gl.TEXTURE_2D, texH);
+          if (floatLinear)
+            gl.texImage2D(
+              gl.TEXTURE_2D,
+              0,
+              gl.R32F,
+              S,
+              S,
+              0,
+              gl.RED,
+              gl.FLOAT,
+              H,
+            );
+          else
+            gl.texImage2D(
+              gl.TEXTURE_2D,
+              0,
+              gl.RGBA8,
+              S,
+              S,
+              0,
+              gl.RGBA,
+              gl.UNSIGNED_BYTE,
+              new Uint8Array(d.buffer),
+            );
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+          // 谷の暗がり（空の見え方）を8方向の地平線から事前計算
+          var A = 512,
+            f = S / A,
+            cell = DEM.metersPerPixel * f,
+            h4 = new Float32Array(A * A);
+          for (var y = 0; y < A; y++)
+            for (var x = 0; x < A; x++) {
+              var s = 0;
+              for (var yy = 0; yy < f; yy++)
+                for (var xx = 0; xx < f; xx++)
+                  s += Math.max(H[(y * f + yy) * S + x * f + xx], 0);
+              h4[y * A + x] = s / (f * f);
+            }
+          var dirs = [
+              [1, 0],
+              [1, 1],
+              [0, 1],
+              [-1, 1],
+              [-1, 0],
+              [-1, -1],
+              [0, -1],
+              [1, -1],
+            ],
+            dist = [1, 2, 3, 5, 8, 12, 17, 24];
+          var ao = new Uint8Array(A * A),
+            EX = 1.4;
+          for (y = 0; y < A; y++)
+            for (x = 0; x < A; x++) {
+              var hh = h4[y * A + x],
+                sum = 0;
+              for (var k = 0; k < 8; k++) {
+                var dx = dirs[k][0],
+                  dy = dirs[k][1],
+                  len = Math.hypot(dx, dy) * cell,
+                  mt = 0;
+                for (var q = 0; q < dist.length; q++) {
+                  var px = x + dx * dist[q],
+                    py = y + dy * dist[q];
+                  if (px < 0 || py < 0 || px >= A || py >= A) break;
+                  var tn = ((h4[py * A + px] - hh) * EX) / (len * dist[q]);
+                  if (tn > mt) mt = tn;
+                }
+                sum += 1 - mt / Math.sqrt(1 + mt * mt);
+              }
+              ao[y * A + x] = Math.round((255 * sum) / 8);
+            }
+          gl.bindTexture(gl.TEXTURE_2D, texAO);
+          gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.R8,
+            A,
+            A,
+            0,
+            gl.RED,
+            gl.UNSIGNED_BYTE,
+            ao,
+          );
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+          texPO = photoTex(imgs.outer);
+          texPI = photoTex(imgs.inner, true);
+
+          // 町の範囲（赤=町の中、緑=境界線）を絵として用意
+          var M = 2048,
+            mc = document.createElement("canvas");
+          mc.width = mc.height = M;
+          var m = mc.getContext("2d");
+          m.fillStyle = "#000";
+          m.fillRect(0, 0, M, M);
+          m.globalCompositeOperation = "lighter";
+          function path() {
+            m.beginPath();
+            META.rings.forEach(function (r) {
+              r.forEach(function (p, i) {
+                if (i) m.lineTo(p[0] * M, p[1] * M);
+                else m.moveTo(p[0] * M, p[1] * M);
+              });
+              m.closePath();
+            });
+          }
+          path();
+          m.fillStyle = "#f00";
+          m.fill();
+          path();
+          m.strokeStyle = "rgba(0,255,0,0.35)";
+          m.lineWidth = 9;
+          m.lineJoin = "round";
+          m.stroke();
+          path();
+          m.strokeStyle = "#0f0";
+          m.lineWidth = 3;
+          m.stroke();
+          texMask = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, texMask);
+          gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGBA8,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            mc,
+          );
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(
+            gl.TEXTURE_2D,
+            gl.TEXTURE_MIN_FILTER,
+            gl.LINEAR_MIPMAP_LINEAR,
+          );
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        }
+
+        // ───────────────────────── 字名の札
+        var labelBox = document.getElementById("labels");
+        var labels = META.labels.map(function (l) {
+          var el = document.createElement("div");
+          el.className = "lbl";
+          var i = document.createElement("i"),
+            s = document.createElement("span");
+          s.textContent = l.name;
+          el.appendChild(i);
+          el.appendChild(s);
+          labelBox.appendChild(el);
+          var at = l.name === "浅舞" && META.core ? META.core : [l.u, l.v];
+          return { el: el, u: w(at[0]), v: w(at[1]) };
+        });
+
+        // ───────────────────────── 操作
+        var pts = new Map(),
+          pinch = 0,
+          mid = null,
+          panBtn = false;
+        function touched() {
+          lastTouch = performance.now();
+          everTouched = true;
+          tween = null;
+        }
+        function pan(dx, dy) {
+          var b = cam.b * D2R,
+            s = (cam.d * 2 * Math.tan(17 * D2R)) / canvas.clientHeight;
+          var fx = -Math.sin(b),
+            fz = Math.cos(b),
+            rx = -fz,
+            rz = fx;
+          var k = s / Math.max(Math.sin(cam.p * D2R), 0.35);
+          cam.u = Math.min(
+            0.98,
+            Math.max(0.02, cam.u - rx * dx * s + fx * dy * k),
+          );
+          cam.v = Math.min(
+            0.98,
+            Math.max(0.02, cam.v - rz * dx * s + fz * dy * k),
+          );
+        }
+        canvas.addEventListener("contextmenu", function (e) {
+          e.preventDefault();
+        });
+        canvas.addEventListener("pointerdown", function (e) {
+          canvas.setPointerCapture(e.pointerId);
+          pts.set(e.pointerId, [e.clientX, e.clientY]);
+          panBtn = e.button === 2 || e.button === 1 || e.shiftKey;
+          canvas.classList.add("drag");
+          touched();
+          if (pts.size === 2) {
+            var a = Array.from(pts.values());
+            pinch = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]);
+            mid = [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2];
+          }
+        });
+        canvas.addEventListener("pointermove", function (e) {
+          if (!pts.has(e.pointerId)) return;
+          var prev = pts.get(e.pointerId);
+          pts.set(e.pointerId, [e.clientX, e.clientY]);
+          touched();
+          if (pts.size === 1) {
+            if (panBtn) pan(e.clientX - prev[0], e.clientY - prev[1]);
+            else {
+              cam.b -= (e.clientX - prev[0]) * 0.28;
+              cam.p = Math.min(
+                88,
+                Math.max(6, cam.p + (e.clientY - prev[1]) * 0.2),
+              );
+            }
+          } else if (pts.size === 2) {
+            var a = Array.from(pts.values()),
+              dd = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]),
+              mm = [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2];
+            if (pinch > 0)
+              cam.d = Math.min(3.2, Math.max(0.02, (cam.d * pinch) / dd));
+            if (mid) pan(mm[0] - mid[0], mm[1] - mid[1]);
+            pinch = dd;
+            mid = mm;
+          }
+        });
+        function up(e) {
+          pts.delete(e.pointerId);
+          pinch = 0;
+          mid = null;
+          if (!pts.size) canvas.classList.remove("drag");
+        }
+        canvas.addEventListener("pointerup", up);
+        canvas.addEventListener("pointercancel", up);
+        canvas.addEventListener(
+          "wheel",
+          function (e) {
+            e.preventDefault();
+            touched();
+            cam.d = Math.min(
+              2.4,
+              Math.max(0.02, cam.d * Math.exp(e.deltaY * 0.0011)),
+            );
+          },
+          { passive: false },
+        );
+        canvas.addEventListener(
+          "touchstart",
+          function (e) {
+            e.preventDefault();
+          },
+          { passive: false },
+        );
+        canvas.addEventListener(
+          "touchmove",
+          function (e) {
+            e.preventDefault();
+          },
+          { passive: false },
+        );
+
+        var sunEl = document.getElementById("sun"),
+          exEl = document.getElementById("ex");
+        sunEl.value = sunS;
+        document.getElementById("sunTxt").textContent = sunLabel(sunS);
+        sunEl.addEventListener("input", function () {
+          sunS = parseFloat(sunEl.value);
+          document.getElementById("sunTxt").textContent = sunLabel(sunS);
+        });
+        exEl.addEventListener("input", function () {
+          exag = parseFloat(exEl.value);
+          document.getElementById("exTxt").textContent =
+            "×" + exag.toFixed(exag % 1 ? 2 : 1).replace(/0$/, "");
+        });
+        function toggle(id, get, set) {
+          var el = document.getElementById(id);
+          el.classList.toggle("on", !!get());
+          el.addEventListener("click", function () {
+            set(!get());
+            el.classList.toggle("on", !!get());
+          });
+        }
+        toggle(
+          "bPhoto",
+          function () {
+            return photoOn;
+          },
+          function (v) {
+            photoOn = v ? 1 : 0;
+          },
+        );
+        toggle(
+          "bBld",
+          function () {
+            return bldOn;
+          },
+          function (v) {
+            bldOn = v ? 1 : 0;
+          },
+        );
+        toggle(
+          "bBorder",
+          function () {
+            return borderOn;
+          },
+          function (v) {
+            borderOn = v ? 1 : 0;
+          },
+        );
+        toggle(
+          "bLabel",
+          function () {
+            return labelOn;
+          },
+          function (v) {
+            labelOn = v ? 1 : 0;
+          },
+        );
+        toggle(
+          "bAuto",
+          function () {
+            return auto;
+          },
+          function (v) {
+            auto = v;
+            lastTouch = -1e9;
+          },
+        );
+        function goView(to, dur) {
+          var db = ((((to.b - cam.b) % 360) + 540) % 360) - 180;
+          tween = {
+            from: { b: cam.b, p: cam.p, d: cam.d, u: cam.u, v: cam.v },
+            to: { b: cam.b + db, p: to.p, d: to.d, u: to.u, v: to.v },
+            t: performance.now(),
+            dur: dur,
+          };
+        }
+        Array.prototype.forEach.call(
+          document.querySelectorAll("button[data-view]"),
+          function (b) {
+            b.addEventListener("click", function () {
+              var name = b.getAttribute("data-view");
+              var to =
+                name === "top"
+                  ? {
+                      b: 180,
+                      p: 88,
+                      d: Math.max(cam.d, 0.12),
+                      u: cam.u,
+                      v: cam.v,
+                    }
+                  : VIEWS[name];
+              goView(to, 2200);
+              lastTouch = performance.now();
+              everTouched = true;
+              introDone = true;
+            });
+          },
+        );
+
+        // ───────────────────────── 山の影の焼き込み先
+        function shadowTarget(size) {
+          var tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.R8,
+            size,
+            size,
+            0,
+            gl.RED,
+            gl.UNSIGNED_BYTE,
+            null,
+          );
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          var fbo = gl.createFramebuffer();
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+          gl.framebufferTexture2D(
+            gl.FRAMEBUFFER,
+            gl.COLOR_ATTACHMENT0,
+            gl.TEXTURE_2D,
+            tex,
+            0,
+          );
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          return { tex: tex, fbo: fbo, size: size };
+        }
+        var shLo = shadowTarget(coarse ? 512 : 768),
+          shHi = shadowTarget(coarse ? 1024 : 2048);
+        var shCur = shLo,
+          shKey = "",
+          shHiPending = false;
+
+        // ───────────────────────── 描画
+        var needle = document.getElementById("needle");
+        var prevT = 0,
+          slow = 0,
+          frames = 0;
+        function ease(x) {
+          return 1 - Math.pow(1 - x, 3);
+        }
+        function easeIO(x) {
+          return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+        }
+        function bindCommon(P, sun) {
+          gl.activeTexture(gl.TEXTURE3);
+          gl.bindTexture(gl.TEXTURE_2D, texPO);
+          gl.uniform1i(P.u.uPO, 3);
+          gl.activeTexture(gl.TEXTURE4);
+          gl.bindTexture(gl.TEXTURE_2D, texPI);
+          gl.uniform1i(P.u.uPI, 4);
+          gl.activeTexture(gl.TEXTURE5);
+          gl.bindTexture(gl.TEXTURE_2D, texMask);
+          gl.uniform1i(P.u.uMask, 5);
+          gl.activeTexture(gl.TEXTURE2);
+          gl.bindTexture(gl.TEXTURE_2D, shCur.tex);
+          gl.uniform1i(P.u.uSh, 2);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, texH);
+          gl.uniform1i(P.u.uH, 0);
+          gl.uniform3fv(P.u.uSun, sun);
+          gl.uniform1f(P.u.uPhoto, photoCur);
+          gl.uniform1f(P.u.uBorder, borderCur);
+          gl.uniform1f(P.u.uExpo, EXPO);
+        }
+
+        function frame(now) {
+          requestAnimationFrame(frame);
+          var dt = Math.min(0.1, (now - prevT) / 1000 || 0);
+          prevT = now;
+          var Q = QUAL[quality],
+            dpr = Math.min(window.devicePixelRatio || 1, Q.dpr);
+          var cw_ = canvas.clientWidth,
+            ch_ = canvas.clientHeight;
+          var wpx = Math.round(cw_ * dpr),
+            hpx = Math.round(ch_ * dpr);
+          if (canvas.width !== wpx || canvas.height !== hpx) {
+            canvas.width = wpx;
+            canvas.height = hpx;
+          }
+          gl.viewport(0, 0, wpx, hpx);
+          gl.disable(gl.DEPTH_TEST);
+          gl.disable(gl.STENCIL_TEST);
+          gl.disable(gl.BLEND);
+          gl.depthMask(false);
+          gl.useProgram(bg.p);
+          gl.uniform1f(bg.u.uAspect, wpx / hpx);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          if (!ready) return;
+
+          var el = (now - t0) / 1000;
+          var rise = skipRise
+            ? 1
+            : ease(Math.min(1, Math.max(0, (el - 0.3) / 3.2)));
+          var bRise = skipRise
+            ? 1
+            : ease(Math.min(1, Math.max(0, (el - 2.6) / 2.6)));
+
+          // 隆起が済んだら、盆地の全景から平鹿町へゆっくり寄る
+          if (!introDone && el > 3.4) {
+            introDone = true;
+            if (!everTouched) goView(VIEWS.town, 7000);
+          }
+          if (tween) {
+            var k = Math.min(1, (now - tween.t) / tween.dur),
+              e = easeIO(k),
+              F = tween.from,
+              T = tween.to;
+            cam.b = F.b + (T.b - F.b) * e;
+            cam.p = F.p + (T.p - F.p) * e;
+            cam.d = Math.exp(
+              Math.log(F.d) + (Math.log(T.d) - Math.log(F.d)) * e,
+            );
+            cam.u = F.u + (T.u - F.u) * e;
+            cam.v = F.v + (T.v - F.v) * e;
+            if (k >= 1) tween = null;
+          } else if (auto && !pts.size && now - lastTouch > 3500) {
+            cam.b += 2.2 * dt;
+          }
+          photoCur += (photoOn - photoCur) * Math.min(1, dt * 4);
+          borderCur +=
+            (borderOn * Math.min(1, rise * 1.2) - borderCur) *
+            Math.min(1, dt * 4);
+
+          var HS = (exag * rise) / WORLD_M,
+            BS = (exag * bRise) / WORLD_M;
+          var tgt = [cam.u - 0.5, groundM(cam.u, cam.v) * HS, cam.v - 0.5];
+          var b = cam.b * D2R,
+            p = cam.p * D2R;
+          var eye = [
+            tgt[0] + cam.d * Math.cos(p) * Math.sin(b),
+            tgt[1] + cam.d * Math.sin(p),
+            tgt[2] - cam.d * Math.cos(p) * Math.cos(b),
+          ];
+          var VP = mul(
+            perspective(
+              34 * D2R,
+              wpx / hpx,
+              Math.max(0.0012, cam.d * 0.06),
+              cam.d + 4,
+            ),
+            lookAt(eye, tgt),
+          );
+          var VPf = new Float32Array(VP);
+          var sun = sunDir(sunS);
+
+          // 山の影：変化中は粗く、止まったら細かく1回
+          var key = sunS + "|" + HS;
+          var target = null;
+          if (key !== shKey) {
+            target = shLo;
+            shKey = key;
+            shHiPending = true;
+          } else if (shHiPending) {
+            target = shHi;
+            shHiPending = false;
+          }
+          if (target) {
+            gl.activeTexture(gl.TEXTURE2);
+            gl.bindTexture(gl.TEXTURE_2D, null);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
+            gl.viewport(0, 0, target.size, target.size);
+            gl.useProgram(shp.p);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, texH);
+            gl.uniform1i(shp.u.uH, 0);
+            gl.uniform3fv(shp.u.uSun, sun);
+            gl.uniform1f(shp.u.uHS, HS);
+            gl.uniform1f(shp.u.uTop, (hMax + 20) * HS + 1e-5);
+            gl.uniform1f(shp.u.uTexel, 1 / S);
+            gl.uniform1i(shp.u.uSteps, 64);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.viewport(0, 0, wpx, hpx);
+            shCur = target;
+          }
+
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthFunc(gl.LEQUAL);
+          gl.depthMask(true);
+          gl.clearStencil(0);
+          gl.clear(gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+
+          // 地面
+          gl.useProgram(prog.p);
+          bindCommon(prog, sun);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, texAO);
+          gl.uniform1i(prog.u.uAO, 1);
+          gl.uniformMatrix4fv(prog.u.uVP, false, VPf);
+          gl.uniform1f(prog.u.uHS, HS);
+          gl.uniform1f(prog.u.uTexel, 1 / S);
+          gl.uniform1f(prog.u.uContour, contourCur);
+          gl.uniform1f(prog.u.uRise, rise);
+          gl.uniform1f(prog.u.uWall, 0);
+          gl.bindVertexArray(grid.vao);
+          gl.drawElements(gl.TRIANGLES, grid.count, gl.UNSIGNED_INT, 0);
+          gl.uniform1f(prog.u.uWall, 1);
+          gl.bindVertexArray(wall.vao);
+          for (var i = 0; i < 4; i++)
+            gl.drawArrays(gl.TRIANGLE_STRIP, i * wall.per, wall.per);
+
+          // 建物（先に地面へ落ちる影、次に本体）
+          if (bld && bldOn && bRise > 0.001) {
+            gl.useProgram(bprog.p);
+            bindCommon(bprog, sun);
+            gl.uniform3fv(bprog.u.uSunV, sun);
+            gl.uniformMatrix4fv(bprog.u.uVP, false, VPf);
+            gl.uniform1f(bprog.u.uHS, HS);
+            gl.uniform1f(bprog.u.uBS, BS);
+            gl.bindVertexArray(bld.vao);
+
+            // 画面に入る区画だけ選ぶ（遠い区画は影を省く・ごく遠くは建物も省く）
+            var PL = [],
+              vis = [],
+              s6,
+              ci;
+            for (s6 = 0; s6 < 6; s6++) {
+              var ax_ = s6 >> 1,
+                sg = s6 & 1 ? -1 : 1;
+              var pp = [
+                VP[3] + sg * VP[ax_],
+                VP[7] + sg * VP[4 + ax_],
+                VP[11] + sg * VP[8 + ax_],
+                VP[15] + sg * VP[12 + ax_],
+              ];
+              var pl = Math.hypot(pp[0], pp[1], pp[2]) || 1;
+              PL.push([pp[0] / pl, pp[1] / pl, pp[2] / pl, pp[3] / pl]);
+            }
+            for (ci = 0; ci < bld.chunks.length; ci++) {
+              var C = bld.chunks[ci],
+                X = C.u - 0.5,
+                Y = groundM(C.u, C.v) * HS,
+                Z = C.v - 0.5,
+                inside = true;
+              for (s6 = 0; s6 < 6 && inside; s6++)
+                if (
+                  PL[s6][0] * X + PL[s6][1] * Y + PL[s6][2] * Z + PL[s6][3] <
+                  -0.034
+                )
+                  inside = false;
+              if (!inside) continue;
+              var dd_ = Math.hypot(X - eye[0], Y - eye[1], Z - eye[2]);
+              if (dd_ < bldFar) vis.push({ c: C, near: dd_ < shFar });
+            }
+            function drawVis(nearOnly) {
+              for (var q = 0; q < vis.length; q++)
+                if (!nearOnly || vis[q].near)
+                  gl.drawElements(
+                    gl.TRIANGLES,
+                    vis[q].c.count,
+                    gl.UNSIGNED_INT,
+                    vis[q].c.start * 4,
+                  );
+            }
+
+            gl.uniform1f(bprog.u.uShadow, 1);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.DST_COLOR, gl.ZERO);
+            gl.enable(gl.STENCIL_TEST);
+            gl.stencilFunc(gl.NOTEQUAL, 1, 0xff);
+            gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+            gl.enable(gl.POLYGON_OFFSET_FILL);
+            gl.polygonOffset(-2, -4);
+            gl.depthMask(false);
+            drawVis(true);
+            gl.depthMask(true);
+            gl.disable(gl.POLYGON_OFFSET_FILL);
+            gl.disable(gl.STENCIL_TEST);
+            gl.disable(gl.BLEND);
+
+            gl.uniform1f(bprog.u.uShadow, 0);
+            drawVis(false);
+          }
+          gl.bindVertexArray(null);
+
+          // 字名と方位
+          var showL = labelOn && rise > 0.98 && cam.d < 0.9 && cam.d > 0.1;
+          for (i = 0; i < labels.length; i++) {
+            var Lb = labels[i],
+              P = [Lb.u - 0.5, groundM(Lb.u, Lb.v) * HS, Lb.v - 0.5];
+            var cx = VP[0] * P[0] + VP[4] * P[1] + VP[8] * P[2] + VP[12],
+              cy = VP[1] * P[0] + VP[5] * P[1] + VP[9] * P[2] + VP[13],
+              cw = VP[3] * P[0] + VP[7] * P[1] + VP[11] * P[2] + VP[15];
+            var on = showL && cw > 0;
+            if (on) {
+              var sx = ((cx / cw) * 0.5 + 0.5) * cw_,
+                sy = (1 - ((cy / cw) * 0.5 + 0.5)) * ch_;
+              on = sx > 0 && sx < cw_ && sy > 60 && sy < ch_ - 150;
+              Lb.el.style.transform =
+                "translate(" + sx.toFixed(1) + "px," + sy.toFixed(1) + "px)";
+            }
+            Lb.el.style.opacity = on ? 1 : 0;
+          }
+          needle.style.transform =
+            "rotate(" + (-(cam.b + 180)).toFixed(1) + "deg)";
+
+          // 重い端末では自動で軽くする
+          if (el > 6 && quality < QUAL.length - 1) {
+            frames++;
+            if (dt > 0.024) slow++;
+            if (frames >= 40) {
+              if (slow > 24) {
+                quality++;
+                if (!meshFixed && QUAL[quality].mesh < MESH)
+                  setMesh(QUAL[quality].mesh);
+              }
+              frames = 0;
+              slow = 0;
+            }
+          }
+        }
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>
