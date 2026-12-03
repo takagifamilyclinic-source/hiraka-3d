@@ -274,7 +274,7 @@
         left: 0;
         right: 0;
         bottom: 0;
-        height: 250px;
+        height: 330px;
         pointer-events: none;
         background: linear-gradient(
           to top,
@@ -422,6 +422,74 @@
         margin: 8px 0 0;
         color: #b9b6af;
       }
+      .legend ul.two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 10px;
+      }
+      .legend .yr {
+        font-size: 30px;
+        letter-spacing: 0.06em;
+        line-height: 1.2;
+      }
+      .legend .yr small {
+        font-size: 11px;
+        color: #b9b6af;
+        margin-left: 8px;
+      }
+      .legend .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 6px 0 8px;
+      }
+      .legend .row input[type="range"] {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+      }
+      .legend .num {
+        margin: 0 0 8px;
+        font-size: 12px;
+        color: var(--ink);
+      }
+      .legend .num b {
+        font-weight: 400;
+        font-size: 15px;
+      }
+      .legend li i.pin {
+        width: 12px;
+        height: 12px;
+        margin: 0 6px;
+      }
+      .legend li i.dia {
+        transform: rotate(45deg);
+      }
+      #tip {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 3;
+        max-width: 300px;
+        padding: 10px 13px;
+        background: rgba(10, 10, 11, 0.88);
+        border: 1px solid var(--line);
+        font-size: 11px;
+        line-height: 1.7;
+        color: #b9b6af;
+        pointer-events: none;
+        display: none;
+      }
+      #tip b {
+        display: block;
+        font-weight: 400;
+        font-size: 14px;
+        color: var(--ink);
+        letter-spacing: 0.04em;
+      }
+      #tip span {
+        display: block;
+      }
       @media (max-width: 760px) {
         .era {
           left: 18px;
@@ -474,7 +542,7 @@
           padding: 10px 12px;
         }
         .scrim {
-          height: 330px;
+          height: 420px;
         }
       }
     </style>
@@ -496,6 +564,63 @@
     <div class="era" id="eraTag"></div>
 
     <div class="legends">
+    <div class="legend" id="legendFut">
+      <h2>人口のこれから（国の推計）</h2>
+      <div class="yr"><span id="futYr">2025年</span><small>推計</small></div>
+      <div class="row">
+        <button id="futPlay">▶ 動かす</button>
+        <input type="range" id="futRange" min="2025" max="2070" step="5" value="2025" />
+      </div>
+      <p class="num" id="futYk"></p>
+      <p class="num" id="futTw"></p>
+      <p style="margin: 0 0 8px; color: inherit">
+        柱＝500m四方のマス目ごとの人口　色＝65歳以上の割合
+      </p>
+      <ul class="two">
+        <li><i style="background: #8fd3e8"></i>30% 未満</li>
+        <li><i style="background: #ffe9a8"></i>30〜35%</li>
+        <li><i style="background: #ffc66b"></i>35〜40%</li>
+        <li><i style="background: #ff9d4d"></i>40〜45%</li>
+        <li><i style="background: #ee6352"></i>45〜50%</li>
+        <li><i style="background: #b8336a"></i>50〜60%</li>
+        <li><i style="background: #5c2a87"></i>60% 以上</li>
+      </ul>
+      <p>
+        2020年の国勢調査をもとに国土交通省が試算した値です。先の年ほど不確かで、このとおりになると決まった数字ではありません。平鹿町の数字は、マス目の中心が平鹿町に入るものを足したおおよその値です。
+      </p>
+    </div>
+    <div class="legend" id="legendShel">
+      <h2>避難場所と洪水の想定</h2>
+      <p style="margin: 0 0 8px; color: inherit">
+        ひし形の色＝その場所の洪水の想定（想定最大規模）
+      </p>
+      <ul>
+        <li><i class="pin dia" style="background: #4fbf80"></i>色がついていない</li>
+        <li><i class="pin dia" style="background: #f2d94f"></i>0.5m 未満</li>
+        <li><i class="pin dia" style="background: #f08a3d"></i>0.5〜3m</li>
+        <li><i class="pin dia" style="background: #d93b3b"></i>3m 以上</li>
+      </ul>
+      <p style="color: inherit">
+        白くて高い棒＝洪水のときの避難場所に指定<br />
+        暗くて低い棒＝洪水は対象外（地震・火事などの避難場所）
+      </p>
+      <p class="num" id="shelNote" style="margin-top: 8px"></p>
+      <p>
+        印を押すと名前と対象の災害が出ます。場所は1点（まわり約20m）で見ています。浸水する場所でも、建物の上の階を使う前提で指定されていることがあります。実際の避難先は横手市のハザードマップで確かめてください。
+      </p>
+    </div>
+    <div class="legend" id="legendMed">
+      <h2>医療機関</h2>
+      <ul>
+        <li><i class="pin" style="background: #2563eb"></i>病院</li>
+        <li><i class="pin" style="background: #f4f1ea"></i>診療所</li>
+        <li><i class="pin" style="background: #a78bfa"></i>薬局</li>
+      </ul>
+      <p class="num" id="medNote" style="margin-top: 8px"></p>
+      <p>
+        印を押すと名前と所在地が出ます。「人口」や「これから」と重ねると、人の多い所と医療機関の場所を見くらべられます。厚生労働省の医療情報ネット（2026年6月1日時点）による一覧で、歯科は入れていません。診療所には保健所なども含まれます。
+      </p>
+    </div>
     <div class="legend" id="legendPop">
       <h2>人口と高齢化（2020年 国勢調査）</h2>
       <p style="margin: 0 0 8px; color: inherit">
@@ -541,6 +666,7 @@
     </div>
 
     <div id="labels"></div>
+    <div id="tip"><b></b><span></span><span></span><span></span></div>
 
     <div class="compass">
       <div class="ring"></div>
@@ -563,9 +689,17 @@
           <button id="bBld">建物</button>
           <button id="bBorder">町の範囲</button>
           <button id="bLabel">字名</button>
+          <button id="bAuto">自動回転</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label>重ねる</label>
+        <div class="btns">
           <button id="bFlood">浸水想定</button>
           <button id="bPop">人口</button>
-          <button id="bAuto">自動回転</button>
+          <button id="bFut">これから</button>
+          <button id="bShel">避難場所</button>
+          <button id="bMed">医療機関</button>
         </div>
       </div>
       <div class="ctl">
@@ -588,10 +722,12 @@
       </div>
       <div class="credit">
         ドラッグで回転・右ドラッグ（2本指）で移動・ホイール（ピンチ）で拡大<br />
-        国土地理院の標高タイル・空中写真（いま／1974〜78年／1961〜69年）・地理院地図Vector（建物の外形）、e-Stat
+        国土地理院の標高タイル・空中写真（いま／1974〜78年／1961〜69年）・地理院地図Vector（建物の外形）・指定緊急避難場所データ、e-Stat
         の境界データ、<br />
-        ハザードマップポータルサイトの洪水浸水想定区域（想定最大規模）、2020年国勢調査（小地域）を加工して作成<br />
-        建物の高さは種類ごとの仮の値です（実測ではありません）　版 3
+        ハザードマップポータルサイトの洪水浸水想定区域（想定最大規模）、2020年国勢調査（小地域）、国土数値情報（500mメッシュ別将来推計人口
+        令和6年）、<br />
+        厚生労働省 医療情報ネットのオープンデータ（2026年6月1日時点）を加工して作成<br />
+        建物の高さは種類ごとの仮の値です（実測ではありません）　版 4
       </div>
     </div>
 
@@ -1372,6 +1508,26 @@
           popCur = 0,
           pop = null,
           POP_M = 0.35; // 柱の高さ：1人あたり何メートルか
+        // 版4：人口のこれから・避難場所・医療機関
+        var futOn = 0,
+          futCur = 0,
+          fut = null,
+          futYear = 2025,
+          futShow = 2025,
+          futPlay = false,
+          futNext = 0,
+          FUT_M = 1.6; // マス目の柱：1人あたり何メートルか
+        var shelOn = 0,
+          shelCur = 0,
+          medOn = 0,
+          medCur = 0,
+          places = null,
+          pinSh = null,
+          pinMd = null,
+          picked = null,
+          lastVP = null,
+          lastHS = 0,
+          lastPinH = 0;
         var ready = false,
           t0 = 0,
           skipRise = qs.has("still");
@@ -1481,6 +1637,10 @@
           }
           if (qs.has("flood")) setFlood(true);
           if (qs.has("pop")) setPop(true);
+          if (qs.get("year")) futYear = futShow = parseInt(qs.get("year"), 10) || 2025;
+          if (qs.has("fut")) setFut(true);
+          if (qs.has("shel")) setPlaces("shel", true);
+          if (qs.has("med")) setPlaces("med", true);
         }
 
         function note(text) {
@@ -1701,6 +1861,7 @@
           );
         }
         function setPop(on) {
+          if (on && futOn) setFut(false);
           if (on && !pop) {
             note("人口を読み込み中…");
             loadScript("hiraka-pop.js", function () {
@@ -1719,6 +1880,446 @@
             L.el.lastChild.textContent =
               on && L.pop ? popText(L.pop, true) : L.name;
           });
+        }
+        // ── 箱をまとめて作る道具（人口のマス目・印に共通）
+        function boxMesh(n) {
+          var M = {
+            f: new Float32Array(n * 24 * 12),
+            idx: new Uint16Array(n * 36),
+            k: 0,
+            q: 0,
+            v: 0,
+          };
+          for (var i = 0, o = 0; i < n * 6; i++) {
+            M.idx[o++] = i * 4;
+            M.idx[o++] = i * 4 + 1;
+            M.idx[o++] = i * 4 + 2;
+            M.idx[o++] = i * 4;
+            M.idx[o++] = i * 4 + 2;
+            M.idx[o++] = i * 4 + 3;
+          }
+          return M;
+        }
+        var SQ = [
+            [-1, -1],
+            [1, -1],
+            [1, 1],
+            [-1, 1],
+          ],
+          DIA = [
+            [0, -1.35],
+            [1.35, 0],
+            [0, 1.35],
+            [-1.35, 0],
+          ];
+        // 位置(u,v)・幅の倍率 s・下 z0・上 z1（0〜1）・形・色・高さ
+        function addBox(M, u, v, s, z0, z1, C, c, h) {
+          var f = M.f,
+            k = M.k,
+            j;
+          function vert(x, y, z, nx, ny, nz) {
+            f[k++] = u;
+            f[k++] = v;
+            f[k++] = x * s;
+            f[k++] = y * s;
+            f[k++] = z;
+            f[k++] = nx;
+            f[k++] = ny;
+            f[k++] = nz;
+            f[k++] = c[0];
+            f[k++] = c[1];
+            f[k++] = c[2];
+            f[k++] = h;
+          }
+          for (j = 0; j < 4; j++) vert(C[j][0], C[j][1], z1, 0, 1, 0);
+          M.q += 6;
+          if (z0 > 0) {
+            for (j = 0; j < 4; j++) vert(C[j][0], C[j][1], z0, 0, -1, 0);
+            M.q += 6;
+          }
+          for (j = 0; j < 4; j++) {
+            var a = C[j],
+              b = C[(j + 1) % 4],
+              nx = b[1] - a[1],
+              nz = a[0] - b[0],
+              nl = Math.hypot(nx, nz);
+            nx /= nl;
+            nz /= nl;
+            vert(a[0], a[1], z0, nx, 0, nz);
+            vert(b[0], b[1], z0, nx, 0, nz);
+            vert(b[0], b[1], z1, nx, 0, nz);
+            vert(a[0], a[1], z1, nx, 0, nz);
+            M.q += 6;
+          }
+          M.k = k;
+        }
+        function meshVao(M, dynamic) {
+          var vao = gl.createVertexArray(),
+            buf = gl.createBuffer();
+          gl.bindVertexArray(vao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(
+            gl.ARRAY_BUFFER,
+            M.f,
+            dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW,
+          );
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 48, 0);
+          gl.enableVertexAttribArray(1);
+          gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 48, 8);
+          gl.enableVertexAttribArray(2);
+          gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 48, 20);
+          gl.enableVertexAttribArray(3);
+          gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 48, 32);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, M.idx, gl.STATIC_DRAW);
+          gl.bindVertexArray(null);
+          return { vao: vao, buf: buf, count: M.q };
+        }
+
+        // ── 人口のこれから（500mのマス目・5年ごとの推計）
+        function futColor(o) {
+          return o !== null && o >= 0.6 ? [0.361, 0.165, 0.529] : popColor(o);
+        }
+        function fillFut(yf) {
+          var Y = fut.years,
+            t = Math.max(0, Math.min(Y.length - 1, (yf - Y[0]) / 5)),
+            i0 = Math.min(Y.length - 2, Math.floor(t)),
+            fr = t - i0,
+            M = fut.M,
+            C = fut.cells;
+          M.k = M.q = 0;
+          for (var i = 0; i < C.length; i++) {
+            var c = C[i],
+              pp = c[3][i0] * (1 - fr) + c[3][i0 + 1] * fr;
+            if (pp < 0.5) continue;
+            var oo = c[4][i0] * (1 - fr) + c[4][i0 + 1] * fr;
+            addBox(M, c[0], c[1], 1, 0, 1, SQ, futColor(oo / pp), pp * FUT_M);
+          }
+          gl.bindBuffer(gl.ARRAY_BUFFER, fut.g.buf);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, M.f, 0, M.k);
+          fut.g.count = M.q;
+        }
+        function man(n) {
+          return Math.round(n).toLocaleString("ja-JP");
+        }
+        function futText() {
+          var i = fut.years.indexOf(futYear),
+            C = fut.cells,
+            yk = 0,
+            yo = 0,
+            tw = 0,
+            to = 0;
+          for (var j = 0; j < C.length; j++) {
+            if (C[j][2] & 1) {
+              yk += C[j][3][i];
+              yo += C[j][4][i];
+            }
+            if (C[j][2] & 2) {
+              tw += C[j][3][i];
+              to += C[j][4][i];
+            }
+          }
+          var B = window.HIRAKA_FUT.base;
+          function line(name, pp, oo, base) {
+            return (
+              name +
+              "　<b>" +
+              man(pp) +
+              "</b>人（65歳以上 " +
+              Math.round((oo / pp) * 100) +
+              "%）<br />2020年の " +
+              man(base) +
+              "人から " +
+              Math.round((pp / base - 1) * 100) +
+              "%"
+            );
+          }
+          document.getElementById("futYr").textContent = futYear + "年";
+          document.getElementById("futYk").innerHTML = line(
+            "横手市",
+            yk,
+            yo,
+            B.yokote,
+          );
+          document.getElementById("futTw").innerHTML = line(
+            "平鹿町のあたり",
+            tw,
+            to,
+            B.town,
+          );
+          document.getElementById("futRange").value = futYear;
+          document.getElementById("futPlay").textContent = futPlay
+            ? "■ 止める"
+            : "▶ 動かす";
+        }
+        function setFutYear(y) {
+          futYear = Math.max(2025, Math.min(2070, y));
+          if (fut) futText();
+        }
+        function setFut(on) {
+          if (on && !fut) {
+            note("推計人口を読み込み中…");
+            loadScript("hiraka-future.js", function () {
+              var D = window.HIRAKA_FUT;
+              fut = {
+                years: D.years,
+                cells: D.cells,
+                M: boxMesh(D.cells.length),
+              };
+              fut.g = meshVao(fut.M, true);
+              if (fut.years.indexOf(futYear) < 0) futYear = futShow = 2025;
+              fillFut(futShow);
+              note("");
+              setFut(true);
+            });
+            return;
+          }
+          if (on && popOn) setPop(false);
+          futOn = on ? 1 : 0;
+          if (!on) futPlay = false;
+          document.getElementById("bFut").classList.toggle("on", !!on);
+          document.getElementById("legendFut").style.display = on
+            ? "block"
+            : "none";
+          if (fut) futText();
+        }
+
+        // ── 避難場所・医療機関の印
+        var SHEL_COL = [
+            [0.31, 0.75, 0.5],
+            [0.95, 0.85, 0.31],
+            [0.94, 0.54, 0.24],
+            [0.85, 0.23, 0.23],
+          ],
+          MED = {
+            H: { c: [0.145, 0.388, 0.922], h: 1.4, s: 1.35, name: "病院" },
+            C: { c: [0.957, 0.945, 0.918], h: 1, s: 1, name: "診療所" },
+            P: { c: [0.655, 0.545, 0.98], h: 0.7, s: 0.8, name: "薬局" },
+          },
+          SAIGAI = [
+            "",
+            "洪水",
+            "土砂災害",
+            "高潮",
+            "地震",
+            "津波",
+            "大規模な火事",
+            "内水氾濫",
+            "火山",
+          ],
+          FUKASA = [
+            "色がついていない",
+            "0.5m未満",
+            "0.5〜3m",
+            "3〜5m",
+            "5〜10m",
+            "10〜20m",
+            "20m以上",
+          ];
+        function buildPlaces() {
+          var D = (places = window.HIRAKA_PLACES),
+            M = boxMesh(D.shelters.length * 2);
+          D.shelters.forEach(function (x) {
+            x.kind = "S";
+            x.fl = x.d.indexOf(1) >= 0;
+            x.h = x.fl ? 1 : 0.62;
+            addBox(
+              M,
+              x.u,
+              x.v,
+              0.16,
+              0,
+              0.74,
+              SQ,
+              x.fl ? [0.93, 0.92, 0.9] : [0.4, 0.4, 0.42],
+              x.h,
+            );
+            addBox(
+              M,
+              x.u,
+              x.v,
+              x.fl ? 1 : 0.8,
+              0.74,
+              1,
+              DIA,
+              SHEL_COL[Math.min(3, x.f)],
+              x.h,
+            );
+          });
+          pinSh = meshVao(M, false);
+          M = boxMesh(D.med.length * 2);
+          D.med.forEach(function (x) {
+            var K = MED[x.k];
+            x.kind = "M";
+            x.h = K.h;
+            addBox(M, x.u, x.v, 0.16, 0, 0.74, SQ, [0.93, 0.92, 0.9], x.h);
+            addBox(M, x.u, x.v, K.s, 0.74, 1, SQ, K.c, x.h);
+          });
+          pinMd = meshVao(M, false);
+          // 凡例に出す数
+          function cnt(L, fn) {
+            var n = 0;
+            for (var i = 0; i < L.length; i++) if (fn(L[i])) n++;
+            return n;
+          }
+          var S = D.shelters.filter(function (x) {
+              return x.y;
+            }),
+            F = S.filter(function (x) {
+              return x.fl;
+            });
+          document.getElementById("shelNote").innerHTML =
+            "横手市の分は " +
+            S.length +
+            "か所（画面全体では " +
+            D.shelters.length +
+            "か所）。洪水のときの避難場所に指定されている " +
+            F.length +
+            "か所のうち、<b>" +
+            cnt(F, function (x) {
+              return x.f > 0;
+            }) +
+            "</b>か所は洪水の想定に色がつく場所にあります（0.5m以上は " +
+            cnt(F, function (x) {
+              return x.f >= 2;
+            }) +
+            "か所）。";
+          function three(fn) {
+            return ["H", "C", "P"]
+              .map(function (k) {
+                return (
+                  MED[k].name +
+                  " " +
+                  cnt(D.med, function (x) {
+                    return x.k === k && fn(x);
+                  })
+                );
+              })
+              .join("・");
+          }
+          document.getElementById("medNote").innerHTML =
+            "平鹿町　" +
+            three(function (x) {
+              return x.t;
+            }) +
+            "<br />横手市　" +
+            three(function (x) {
+              return x.y;
+            }) +
+            "<br />画面全体　" +
+            three(function () {
+              return true;
+            });
+          if (qs.get("pick")) {
+            var key = qs.get("pick");
+            picked =
+              D.shelters.concat(D.med).filter(function (x) {
+                return x.n.indexOf(key) >= 0;
+              })[0] || null;
+            showTip();
+          }
+        }
+        function setPlaces(which, on) {
+          if (on && !places) {
+            note("場所のデータを読み込み中…");
+            loadScript("hiraka-places.js", function () {
+              buildPlaces();
+              note("");
+              setPlaces(which, true);
+            });
+            return;
+          }
+          if (which === "shel") shelOn = on ? 1 : 0;
+          else medOn = on ? 1 : 0;
+          document
+            .getElementById(which === "shel" ? "bShel" : "bMed")
+            .classList.toggle("on", !!on);
+          document.getElementById(
+            which === "shel" ? "legendShel" : "legendMed",
+          ).style.display = on ? "block" : "none";
+          if (picked && !(picked.kind === "S" ? shelOn : medOn)) {
+            picked = null;
+            showTip();
+          }
+        }
+        function activePins() {
+          var L = [];
+          if (places && shelOn) L = L.concat(places.shelters);
+          if (places && medOn) L = L.concat(places.med);
+          return L;
+        }
+        function project(u, v, top) {
+          var V = lastVP,
+            x = u - 0.5,
+            y = groundM(u, v) * lastHS + top,
+            z = v - 0.5,
+            cw = V[3] * x + V[7] * y + V[11] * z + V[15];
+          if (cw <= 0) return null;
+          return [
+            (((V[0] * x + V[4] * y + V[8] * z + V[12]) / cw) * 0.5 + 0.5) *
+              canvas.clientWidth,
+            (1 - (((V[1] * x + V[5] * y + V[9] * z + V[13]) / cw) * 0.5 + 0.5)) *
+              canvas.clientHeight,
+          ];
+        }
+        function pickAt(px, py) {
+          if (!lastVP) return;
+          var L = activePins(),
+            best = null,
+            bd = 26;
+          for (var i = 0; i < L.length; i++) {
+            var q = project(L[i].u, L[i].v, L[i].h * lastPinH * 0.87),
+              q0 = project(L[i].u, L[i].v, 0);
+            if (!q || !q0) continue;
+            // 棒の根もとから頭までの線分との距離
+            var sx_ = q[0] - q0[0],
+              sy_ = q[1] - q0[1],
+              tt = Math.max(
+                0,
+                Math.min(
+                  1,
+                  ((px - q0[0]) * sx_ + (py - q0[1]) * sy_) /
+                    (sx_ * sx_ + sy_ * sy_ + 1e-6),
+                ),
+              ),
+              d = Math.hypot(q0[0] + sx_ * tt - px, q0[1] + sy_ * tt - py);
+            if (d < bd) {
+              bd = d;
+              best = L[i];
+            }
+          }
+          picked = best;
+          showTip();
+        }
+        function showTip() {
+          var T = document.getElementById("tip"),
+            x = picked;
+          if (!x) {
+            T.style.display = "none";
+            return;
+          }
+          var c = T.children;
+          c[0].textContent = x.n;
+          if (x.kind === "S") {
+            c[1].textContent =
+              "避難場所：" +
+              x.d
+                .map(function (k) {
+                  return SAIGAI[k];
+                })
+                .join("・");
+            c[2].textContent =
+              "この場所の洪水の想定：" +
+              FUKASA[x.f] +
+              (x.fl ? "" : "（洪水は対象外）");
+          } else {
+            c[1].textContent =
+              MED[x.k].name + (x.b ? "　" + x.b + "床" : "");
+            c[2].textContent = "";
+          }
+          c[3].textContent = x.a;
+          T.style.display = "block";
         }
         function setFlood(on) {
           var btn = document.getElementById("bFlood");
@@ -1980,8 +2581,9 @@
           var at = l.name === "浅舞" && META.core ? META.core : [l.u, l.v];
           return { el: el, u: w(at[0]), v: w(at[1]), name: l.name };
         });
+        var panelEl = document.querySelector(".panel");
         var extra = [];
-        for (var xi = 0; xi < 12; xi++) {
+        for (var xi = 0; xi < 16; xi++) {
           var xe = document.createElement("div");
           xe.className = "lbl";
           xe.appendChild(document.createElement("i"));
@@ -1991,6 +2593,7 @@
         }
 
         // ───────────────────────── 操作
+        var downAt = null;
         var pts = new Map(),
           pinch = 0,
           mid = null,
@@ -2021,8 +2624,12 @@
           e.preventDefault();
         });
         canvas.addEventListener("pointerdown", function (e) {
-          canvas.setPointerCapture(e.pointerId);
+          try {
+            canvas.setPointerCapture(e.pointerId);
+          } catch (err) {}
           pts.set(e.pointerId, [e.clientX, e.clientY]);
+          downAt =
+            pts.size === 1 ? [e.clientX, e.clientY, performance.now()] : null;
           panBtn = e.button === 2 || e.button === 1 || e.shiftKey;
           canvas.classList.add("drag");
           touched();
@@ -2058,6 +2665,15 @@
           }
         });
         function up(e) {
+          if (
+            downAt &&
+            e.type === "pointerup" &&
+            performance.now() - downAt[2] < 500 &&
+            Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 7 &&
+            (shelOn || medOn)
+          )
+            pickAt(e.clientX, e.clientY);
+          downAt = null;
           pts.delete(e.pointerId);
           pinch = 0;
           mid = null;
@@ -2177,6 +2793,32 @@
           .getElementById("bFlood")
           .addEventListener("click", function () {
             if (ready) setFlood(!floodOn);
+          });
+        document.getElementById("bFut").addEventListener("click", function () {
+          if (ready) setFut(!futOn);
+        });
+        document.getElementById("bShel").addEventListener("click", function () {
+          if (ready) setPlaces("shel", !shelOn);
+        });
+        document.getElementById("bMed").addEventListener("click", function () {
+          if (ready) setPlaces("med", !medOn);
+        });
+        document
+          .getElementById("futRange")
+          .addEventListener("input", function (e) {
+            futPlay = false;
+            setFutYear(parseInt(e.target.value, 10));
+          });
+        document
+          .getElementById("futPlay")
+          .addEventListener("click", function () {
+            futPlay = !futPlay;
+            if (futPlay && futYear >= 2070) {
+              futYear = futShow = 2025;
+              fillFut(2025);
+            }
+            futNext = performance.now() + 700;
+            futText();
           });
         syncEra();
         (function () {
@@ -2374,6 +3016,28 @@
           if (Math.abs(eraOn - eraCur) < 0.004) eraCur = eraOn;
           popCur += (popOn - popCur) * Math.min(1, dt * 3);
           if (Math.abs(popOn - popCur) < 0.004) popCur = popOn;
+          futCur += (futOn - futCur) * Math.min(1, dt * 3);
+          if (Math.abs(futOn - futCur) < 0.004) futCur = futOn;
+          shelCur += (shelOn - shelCur) * Math.min(1, dt * 4);
+          if (Math.abs(shelOn - shelCur) < 0.004) shelCur = shelOn;
+          medCur += (medOn - medCur) * Math.min(1, dt * 4);
+          if (Math.abs(medOn - medCur) < 0.004) medCur = medOn;
+          if (fut && futOn) {
+            if (futPlay && now > futNext) {
+              if (futYear >= 2070) {
+                futPlay = false;
+                futText();
+              } else {
+                setFutYear(futYear + 5);
+                futNext = now + 1500;
+              }
+            }
+            if (futShow !== futYear) {
+              futShow += (futYear - futShow) * Math.min(1, dt * 3.5);
+              if (Math.abs(futYear - futShow) < 0.03) futShow = futYear;
+              fillFut(futShow);
+            }
+          }
           floodCur += (floodOn - floodCur) * Math.min(1, dt * 4);
           if (floodCur < 0.004) floodCur = 0;
           borderCur +=
@@ -2533,7 +3197,11 @@
             drawVis(false);
           }
           var PS = (popCur * rise) / WORLD_M;
-          if (pop && popCur > 0.002) {
+          var pinH = Math.min(0.04, Math.max(0.002, cam.d * 0.058));
+          lastVP = VP;
+          lastHS = HS;
+          lastPinH = pinH;
+          function pillars(g, ps, wd) {
             gl.useProgram(pprog.p);
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, texH);
@@ -2541,17 +3209,27 @@
             gl.uniformMatrix4fv(pprog.u.uVP, false, VPf);
             gl.uniform3fv(pprog.u.uSun, sun);
             gl.uniform1f(pprog.u.uHS, HS);
-            gl.uniform1f(pprog.u.uPS, PS);
-            gl.uniform1f(
-              pprog.u.uW,
-              Math.min(0.0045, Math.max(0.0012, cam.d * 0.0062)),
-            );
-            gl.bindVertexArray(pop.vao);
-            gl.drawElements(gl.TRIANGLES, pop.count, gl.UNSIGNED_SHORT, 0);
+            gl.uniform1f(pprog.u.uPS, ps);
+            gl.uniform1f(pprog.u.uW, wd);
+            gl.bindVertexArray(g.vao);
+            gl.drawElements(gl.TRIANGLES, g.count, gl.UNSIGNED_SHORT, 0);
           }
+          if (pop && popCur > 0.002)
+            pillars(pop, PS, Math.min(0.0045, Math.max(0.0012, cam.d * 0.0062)));
+          if (fut && futCur > 0.002)
+            pillars(
+              fut.g,
+              (futCur * rise) / WORLD_M,
+              Math.min(0.0034, Math.max(0.0012, cam.d * 0.0062)),
+            );
+          if (pinSh && shelCur > 0.002)
+            pillars(pinSh, pinH * shelCur * rise, pinH * 0.135);
+          if (pinMd && medCur > 0.002)
+            pillars(pinMd, pinH * medCur * rise, pinH * 0.135);
           gl.bindVertexArray(null);
 
           // 字名と方位
+          var botLim = ch_ - panelEl.offsetHeight - 44;
           var showL = (labelOn || popOn) && rise > 0.98 && cam.d < 0.9 && cam.d > 0.1;
           for (i = 0; i < labels.length; i++) {
             var Lb = labels[i],
@@ -2571,28 +3249,57 @@
             if (on) {
               var sx = ((cx / cw) * 0.5 + 0.5) * cw_,
                 sy = (1 - ((cy / cw) * 0.5 + 0.5)) * ch_;
-              on = sx > 0 && sx < cw_ && sy > 60 && sy < ch_ - 150;
+              on = sx > 0 && sx < cw_ && sy > 60 && sy < botLim;
               Lb.el.style.transform =
                 "translate(" + sx.toFixed(1) + "px," + sy.toFixed(1) + "px)";
             }
             Lb.el.style.opacity = on ? 1 : 0;
           }
-          // 寄ったときは、平鹿町以外の地区にも札を出す（近い順ではなく人口の多い順に12まで）
-          var near = [];
-          if (pop && popOn && popCur > 0.9 && cam.d < 0.36) {
+          // 寄ったときは札を足す：印が出ていれば印の名前、なければ平鹿町以外の地区の人口
+          var near = [],
+            pinsNow = rise > 0.98 ? activePins() : [];
+          if (pinsNow.length && cam.d < 0.5) {
+            var R2p = cam.d * cam.d * 0.5;
+            for (i = 0; i < pinsNow.length; i++) {
+              var pn = pinsNow[i],
+                dpu = pn.u - cam.u,
+                dpv = pn.v - cam.v,
+                dd2 = dpu * dpu + dpv * dpv;
+              if (dd2 < R2p && pn !== picked)
+                near.push({
+                  wu: pn.u,
+                  wv: pn.v,
+                  top: pn.h * pinH,
+                  text: pn.s,
+                  key: pn,
+                  rank: (pn.k === "H" ? -1 : 0) + dd2,
+                });
+            }
+            near.sort(function (x, y) {
+              return x.rank - y.rank;
+            });
+          } else if (pop && popOn && popCur > 0.9 && cam.d < 0.36) {
             var R2 = cam.d * cam.d * 0.5;
             for (i = 0; i < pop.areas.length; i++) {
               var a_ = pop.areas[i];
               if (a_.t) continue;
               var du = a_.wu - cam.u,
                 dv = a_.wv - cam.v;
-              if (du * du + dv * dv < R2) near.push(a_);
+              if (du * du + dv * dv < R2)
+                near.push({
+                  wu: a_.wu,
+                  wv: a_.wv,
+                  top: a_.p * POP_M * PS,
+                  text: null,
+                  key: a_,
+                  rank: -a_.p,
+                });
             }
             near.sort(function (x, y) {
-              return y.p - x.p;
+              return x.rank - y.rank;
             });
           }
-          // 札どうしが重ならないよう、人口の多い順に置けるものだけ置く
+          // 札どうしが重ならないよう、順に置けるものだけ置く
           var placed = [],
             ni = 0;
           for (i = 0; i < extra.length; i++) {
@@ -2602,7 +3309,7 @@
               var a2 = near[ni++];
               var Q = [
                 a2.wu - 0.5,
-                groundM(a2.wu, a2.wv) * HS + a2.p * POP_M * PS,
+                groundM(a2.wu, a2.wv) * HS + a2.top,
                 a2.wv - 0.5,
               ];
               var qx = VP[0] * Q[0] + VP[4] * Q[1] + VP[8] * Q[2] + VP[12],
@@ -2611,7 +3318,7 @@
               if (qw <= 0) continue;
               var ex_ = ((qx / qw) * 0.5 + 0.5) * cw_,
                 ey_ = (1 - ((qy / qw) * 0.5 + 0.5)) * ch_;
-              if (!(ex_ > 0 && ex_ < cw_ - 520 && ey_ > 60 && ey_ < ch_ - 150))
+              if (!(ex_ > 0 && ex_ < cw_ - 520 && ey_ > 60 && ey_ < botLim))
                 continue;
               var hit = false;
               for (var pi_ = 0; pi_ < placed.length && !hit; pi_++)
@@ -2622,14 +3329,32 @@
               if (hit) continue;
               placed.push([ex_, ey_]);
               on2 = true;
-              if (E._a !== a2) {
-                E._a = a2;
-                E.lastChild.textContent = popText(a2, false);
+              if (E._a !== a2.key) {
+                E._a = a2.key;
+                E.lastChild.textContent =
+                  a2.text === null ? popText(a2.key, false) : a2.text;
               }
               E.style.transform =
                 "translate(" + ex_.toFixed(1) + "px," + ey_.toFixed(1) + "px)";
             }
             E.style.opacity = on2 ? 1 : 0;
+          }
+          // 押して選んだ印の説明
+          if (picked) {
+            var tipEl = document.getElementById("tip"),
+              tq = project(picked.u, picked.v, picked.h * pinH);
+            if (tq) {
+              var tx = tq[0] + 16,
+                ty = tq[1] - 14;
+              if (tx > cw_ - 320) tx = tq[0] - 16 - tipEl.offsetWidth;
+              tipEl.style.transform =
+                "translate(" +
+                Math.max(6, tx).toFixed(1) +
+                "px," +
+                Math.max(6, ty).toFixed(1) +
+                "px)";
+              tipEl.style.visibility = "visible";
+            } else tipEl.style.visibility = "hidden";
           }
           needle.style.transform =
             "rotate(" + (-(cam.b + 180)).toFixed(1) + "deg)";
