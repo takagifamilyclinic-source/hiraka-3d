@@ -293,7 +293,138 @@
           rgba(5, 5, 6, 0) 100%
         );
       }
+      #msg.busy {
+        color: var(--ink);
+        text-shadow:
+          0 0 8px #000,
+          0 0 3px #000;
+      }
+      .era {
+        position: fixed;
+        left: 34px;
+        top: 112px;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.5s;
+        line-height: 1.8;
+        text-shadow:
+          0 0 6px #000,
+          0 0 3px #000;
+      }
+      .era small {
+        display: block;
+        font-size: 11px;
+        color: #b9b6af;
+        letter-spacing: 0.08em;
+      }
+      #wipe {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 0;
+        display: none;
+      }
+      #wipe::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -1px;
+        width: 2px;
+        background: rgba(255, 255, 255, 0.85);
+        box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+        pointer-events: none;
+      }
+      #wipe .knob {
+        position: absolute;
+        top: 46%;
+        left: -25px;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: var(--ink);
+        color: #0a0a0b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        cursor: ew-resize;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      }
+      #wipe .tag {
+        position: absolute;
+        top: 122px;
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        color: #fff;
+        white-space: nowrap;
+        pointer-events: none;
+        text-shadow:
+          0 0 6px #000,
+          0 0 3px #000,
+          0 0 2px #000;
+      }
+      #wipe .tag.l {
+        right: 16px;
+      }
+      #wipe .tag.r {
+        left: 16px;
+      }
+      .legend {
+        position: fixed;
+        right: 34px;
+        top: 124px;
+        width: 262px;
+        padding: 14px 16px;
+        background: rgba(10, 10, 11, 0.74);
+        border: 1px solid var(--line);
+        font-size: 11px;
+        line-height: 1.7;
+        display: none;
+      }
+      .legend h2 {
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 400;
+        letter-spacing: 0.1em;
+      }
+      .legend ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .legend li {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .legend li i {
+        width: 24px;
+        height: 12px;
+        flex: none;
+      }
+      .legend p {
+        margin: 8px 0 0;
+        color: #b9b6af;
+      }
       @media (max-width: 760px) {
+        .era {
+          left: 18px;
+          top: 140px;
+        }
+        .legend {
+          right: 12px;
+          top: 86px;
+          width: 214px;
+          padding: 10px 12px;
+        }
         .title {
           left: 18px;
           top: 18px;
@@ -339,12 +470,36 @@
   </head>
   <body>
     <canvas id="gl"></canvas>
+    <div id="wipe">
+      <span class="tag l" id="wipeL"></span><span class="tag r">いま</span>
+      <div class="knob" id="knob">↔</div>
+    </div>
 
     <div class="scrim"></div>
     <div class="scrim top"></div>
     <div class="title">
       <h1>平鹿町</h1>
       <p>HIRAKA-MACHI　<b>横手盆地</b>　秋田県横手市</p>
+    </div>
+
+    <div class="era" id="eraTag"></div>
+
+    <div class="legend" id="legend">
+      <h2>洪水の浸水想定（想定最大規模）</h2>
+      <ul>
+        <li><i style="background: #f7f5a9"></i>0.5m 未満</li>
+        <li><i style="background: #ffd8c0"></i>0.5〜3m</li>
+        <li><i style="background: #ffb7b7"></i>3〜5m</li>
+        <li><i style="background: #ff9191"></i>5〜10m</li>
+        <li><i style="background: #f285c9"></i>10〜20m</li>
+        <li><i style="background: #dc7adc"></i>20m 以上</li>
+      </ul>
+      <p>
+        建物の壁の色は、その区分でいちばん深い場合の高さです（0.5〜3m なら3m）。
+      </p>
+      <p>
+        色のない所が安全という意味ではありません。避難の判断は横手市のハザードマップで確かめてください。
+      </p>
     </div>
 
     <div class="stats">
@@ -376,7 +531,17 @@
           <button id="bBld">建物</button>
           <button id="bBorder">町の範囲</button>
           <button id="bLabel">字名</button>
+          <button id="bFlood">浸水想定</button>
           <button id="bAuto">自動回転</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label>年代</label>
+        <div class="btns">
+          <button data-era="">いま</button>
+          <button data-era="y1975">1974〜78年</button>
+          <button data-era="y1965">1961〜69年</button>
+          <button id="bWipe">見くらべ</button>
         </div>
       </div>
       <div class="ctl">
@@ -390,9 +555,10 @@
       </div>
       <div class="credit">
         ドラッグで回転・右ドラッグ（2本指）で移動・ホイール（ピンチ）で拡大<br />
-        国土地理院の標高タイル・シームレス空中写真・地理院地図Vector（建物の外形）、e-Stat
-        の境界データを加工して作成<br />
-        建物の高さは種類ごとの仮の値です（実測ではありません）　版 1
+        国土地理院の標高タイル・空中写真（いま／1974〜78年／1961〜69年）・地理院地図Vector（建物の外形）、e-Stat
+        の境界データ、<br />
+        ハザードマップポータルサイトの洪水浸水想定区域（想定最大規模）を加工して作成<br />
+        建物の高さは種類ごとの仮の値です（実測ではありません）　版 2
       </div>
     </div>
 
@@ -475,14 +641,19 @@
 
         // 写真・光・仕上げ（地面と建物で共通）
         var COMMON =
-          "uniform sampler2D uPO; uniform sampler2D uPI; uniform sampler2D uMask;\n" +
-          "uniform vec3 uSun; uniform float uPhoto, uBorder;\n" +
+          "uniform sampler2D uPO; uniform sampler2D uPI; uniform sampler2D uPI2; uniform sampler2D uMask;\n" +
+          "uniform vec3 uSun; uniform float uPhoto, uBorder, uEra, uWipe, uGain2, uSat2;\n" +
+          "float eraK(){ return uEra * (uWipe < 0.0 ? 1.0 : step(gl_FragCoord.x, uWipe)); }\n" +
           "float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n" +
           "vec3 aces(vec3 x){ return clamp((x*(2.51*x + 0.03)) / (x*(2.43*x + 0.59) + 0.14), 0.0, 1.0); }\n" +
           "vec3 photo(vec2 uv){\n" +
           "  vec2 iu = (uv - 0.25) * 2.0; vec2 e = min(iu, 1.0 - iu);\n" +
           "  float k = smoothstep(0.0, 0.07, min(e.x, e.y));\n" +
           "  vec3 a = texture(uPO, uv).rgb; vec3 b = texture(uPI, clamp(iu, 0.0, 1.0)).rgb;\n" +
+          "  vec3 b2 = texture(uPI2, clamp(iu, 0.0, 1.0)).rgb * uGain2; float ek = eraK();\n" +
+          "  b2 = mix(vec3(dot(b2, vec3(0.3, 0.55, 0.15))), b2, uSat2);\n" +
+          "  b = mix(b, b2, ek);\n" +
+          "  a = mix(a, vec3(dot(a, vec3(0.3, 0.55, 0.15))) * 0.5, ek * 0.9);\n" +
           "  return mix(a, b, k);\n" +
           "}\n" +
           "vec3 sunCol(){ float low = smoothstep(0.03, 0.55, uSun.y); return mix(vec3(1.0, 0.72, 0.48), vec3(1.0, 0.97, 0.92), low); }\n" +
@@ -510,6 +681,20 @@
           "}\n" +
           "vec3 finish(vec3 col){ col = aces(col * 0.95); col = pow(col, vec3(1.0 / 2.2)); return col + (hash(gl_FragCoord.xy) - 0.5) / 255.0; }\n";
 
+        // 洪水の浸水想定（区分の番号 1〜6 の絵）。地面と建物で共通
+        var FLOOD =
+          "uniform sampler2D uFO; uniform sampler2D uFI; uniform float uFlood;\n" +
+          "float floodRank(vec2 uv){\n" +
+          "  vec2 iu = (uv - 0.25) * 2.0; vec2 e = min(iu, 1.0 - iu);\n" +
+          "  float r = min(e.x, e.y) >= 0.0 ? textureLod(uFI, iu, 0.0).r : textureLod(uFO, uv, 0.0).r;\n" +
+          "  return floor(r * 6.375 + 0.5);\n" +
+          "}\n" +
+          "vec3 floodCol(float k){\n" +
+          "  return k < 1.5 ? vec3(0.933, 0.916, 0.405) : k < 2.5 ? vec3(1.0, 0.694, 0.536) : k < 3.5 ? vec3(1.0, 0.482, 0.482)\n" +
+          "       : k < 4.5 ? vec3(1.0, 0.289, 0.289) : k < 5.5 ? vec3(0.891, 0.239, 0.592) : vec3(0.723, 0.197, 0.723);\n" +
+          "}\n" +
+          "float floodTop(float k){ return k < 0.5 ? 0.0 : k < 1.5 ? 0.5 : k < 2.5 ? 3.0 : k < 3.5 ? 5.0 : k < 4.5 ? 10.0 : 20.0; }\n";
+
         var VS =
           "#version 300 es\n" +
           "precision highp float; precision highp sampler2D;\n" +
@@ -535,6 +720,7 @@
           "out vec4 o;\n" +
           HGT +
           COMMON +
+          FLOOD +
           "void main(){\n" +
           "  vec3 col;\n" +
           "  if (uWall > 0.5) {\n" +
@@ -562,6 +748,8 @@
           "    float ln = max(l1 * 0.55, l5 * 0.9) * uContour * step(1.0, h);\n" +
           "    col = mix(col, col * 0.22 + vec3(0.02, 0.016, 0.01), ln);\n" +
           "    col = townMask(col, vUv);\n" +
+          "    float fr = floodRank(vUv);\n" +
+          "    if (uFlood > 0.0 && fr > 0.5) col = mix(col, floodCol(fr) * (0.30 + 1.1 * dot(col, vec3(0.3, 0.55, 0.15))), 0.7 * uFlood);\n" +
           "  }\n" +
           "  o = vec4(finish(col), 1.0);\n" +
           "}\n";
@@ -574,8 +762,9 @@
           "layout(location=2) in vec2 aN; layout(location=3) in vec2 aF;\n" +
           "uniform sampler2D uH; uniform sampler2D uSh; uniform mat4 uVP; uniform vec3 uSunV;\n" +
           "uniform float uHS, uBS, uShadow;\n" +
-          "out vec2 vUv; out vec2 vC; out vec3 vN; out float vT; out float vRoof; out float vSh;\n" +
+          "out vec2 vUv; out vec2 vC; out vec3 vN; out float vT; out float vRoof; out float vSh; out float vFr; out float vHm;\n" +
           HGT +
+          FLOOD +
           "void main(){\n" +
           "  vec2 uv = 0.25 + aP * 0.5; vec2 c = 0.25 + aC * 0.5;\n" +
           "  float g = max(hgt(c), 0.0) * uHS;\n" +
@@ -588,17 +777,20 @@
           "    y = max(hgt(uv), 0.0) * uHS + 0.45 * uBS;\n" +
           "  }\n" +
           "  vUv = uv; vC = c; vT = top; vRoof = roof;\n" +
+          "  vFr = uFlood > 0.0 ? floodRank(c) : 0.0; vHm = mix(-3.0, aF.y * 0.25, top);\n" +
           "  vN = roof > 0.5 ? vec3(0.0, 1.0, 0.0) : vec3(aN.x, 0.0, aN.y);\n" +
           "  gl_Position = uVP * vec4(uv.x - 0.5, y, uv.y - 0.5, 1.0);\n" +
           "}\n";
         var B_FS =
           "#version 300 es\n" +
           "precision highp float; precision highp sampler2D;\n" +
-          "in vec2 vUv; in vec2 vC; in vec3 vN; in float vT; in float vRoof; in float vSh;\n" +
+          "in vec2 vUv; in vec2 vC; in vec3 vN; in float vT; in float vRoof; in float vSh; in float vFr; in float vHm;\n" +
           "uniform float uShadow, uExpo;\n" +
           "out vec4 o;\n" +
           COMMON +
+          FLOOD +
           "void main(){\n" +
+          "  if (uWipe >= 0.0 && uEra > 0.01 && gl_FragCoord.x < uWipe) discard;\n" +
           "  if (uShadow > 0.5) { o = vec4(vec3(mix(1.0, 0.55, vSh)), 1.0); return; }\n" +
           "  vec3 n = normalize(vN);\n" +
           "  vec3 roofA = photo(vUv) * 1.08;\n" +
@@ -607,6 +799,8 @@
           "  vec3 cp = litPhoto(mix(wallA, roofA, vRoof), n, vSh, aoW);\n" +
           "  vec3 cc = litClay(vec3(0.62, 0.61, 0.59), n, vSh, aoW);\n" +
           "  vec3 col = townMask(mix(cc, cp, uPhoto), vC);\n" +
+          "  float fr = floor(vFr + 0.5);\n" +
+          "  if (uFlood > 0.0 && fr > 0.5 && vHm < floodTop(fr)) col = mix(col, floodCol(fr) * (0.30 + 1.1 * dot(col, vec3(0.3, 0.55, 0.15))), 0.8 * uFlood);\n" +
           "  o = vec4(finish(col), 1.0);\n" +
           "}\n";
 
@@ -1087,6 +1281,33 @@
           borderCur = 0,
           labelOn = 1,
           contourCur = 0;
+        // 年代の切り替え・見くらべ・浸水想定
+        var ERAS = {
+          y1975: {
+            file: "hiraka-old-1975.js",
+            label: "1974〜78年",
+            gain: 0.92,
+            sat: 0.72,
+          },
+          y1965: {
+            file: "hiraka-old-1965.js",
+            label: "1961〜69年",
+            gain: 1.45,
+            sat: 1,
+          },
+        };
+        var eraSel = "",
+          eraOn = 0,
+          eraCur = 0,
+          eraTex = {},
+          texPI2 = null,
+          wipeOn = false,
+          wipeFrac = 0.5,
+          floodOn = 0,
+          floodCur = 0,
+          texFO = null,
+          texFI = null,
+          floodReady = false;
         var ready = false,
           t0 = 0,
           skipRise = qs.has("still");
@@ -1189,6 +1410,166 @@
           ready = true;
           t0 = performance.now();
           msg.style.opacity = 0;
+          if (qs.get("era")) setEra("y" + qs.get("era"));
+          if (qs.get("wipe")) {
+            wipeFrac = parseFloat(qs.get("wipe")) || 0.5;
+            setWipe(true);
+          }
+          if (qs.has("flood")) setFlood(true);
+        }
+
+        function note(text) {
+          if (msg.className === "err") return;
+          msg.className = text ? "busy" : "";
+          if (text) msg.textContent = text;
+          msg.style.opacity = text ? 1 : 0;
+        }
+        function loadScript(src, ok) {
+          var s = document.createElement("script");
+          s.src = src;
+          s.onload = ok;
+          s.onerror = function () {
+            note("");
+            fail("データのファイル（" + src + "）を開けませんでした。");
+          };
+          document.head.appendChild(s);
+        }
+        function syncEra() {
+          Array.prototype.forEach.call(
+            document.querySelectorAll("button[data-era]"),
+            function (b) {
+              var k = b.getAttribute("data-era");
+              b.classList.toggle("on", eraOn ? k === eraSel : k === "");
+            },
+          );
+          document.getElementById("bWipe").classList.toggle("on", wipeOn);
+          var tag = document.getElementById("eraTag"),
+            lab = eraSel ? ERAS[eraSel].label : "";
+          if (eraOn && !wipeOn) {
+            tag.innerHTML =
+              lab +
+              " の空中写真<small>建物は今のものなので消しています</small>";
+            tag.style.opacity = 1;
+          } else tag.style.opacity = 0;
+          document.getElementById("wipeL").textContent = lab;
+          var wp = document.getElementById("wipe");
+          wp.style.display = wipeOn && eraOn ? "block" : "none";
+          wp.style.left = (wipeFrac * 100).toFixed(2) + "%";
+        }
+        function setEra(key) {
+          if (!key) {
+            eraOn = 0;
+            wipeOn = false;
+            syncEra();
+            return;
+          }
+          if (!ERAS[key]) return;
+          if (eraTex[key]) {
+            texPI2 = eraTex[key];
+            eraSel = key;
+            eraOn = 1;
+            syncEra();
+            return;
+          }
+          note("昔の写真を読み込み中…");
+          function made() {
+            var im = new Image();
+            im.onerror = function () {
+              note("");
+              fail("昔の写真を開けませんでした。");
+            };
+            im.onload = function () {
+              // タブレットでは昔の写真を1枚だけ持つ（メモリの節約）
+              if (coarse)
+                for (var k in eraTex) {
+                  gl.deleteTexture(eraTex[k]);
+                  delete eraTex[k];
+                }
+              gl.activeTexture(gl.TEXTURE6);
+              eraTex[key] = photoTex(im, false);
+              gl.activeTexture(gl.TEXTURE0);
+              note("");
+              setEra(key);
+            };
+            im.src = window.HIRAKA_OLD[key];
+          }
+          if (window.HIRAKA_OLD && window.HIRAKA_OLD[key]) made();
+          else loadScript(ERAS[key].file, made);
+        }
+        function setWipe(on) {
+          if (on && !eraOn) {
+            wipeOn = true;
+            setEra(eraSel || "y1975");
+            return;
+          }
+          wipeOn = on;
+          syncEra();
+        }
+        function idxTex(src) {
+          var t = gl.createTexture();
+          gl.activeTexture(gl.TEXTURE7);
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+          if (src)
+            gl.texImage2D(
+              gl.TEXTURE_2D,
+              0,
+              gl.R8,
+              gl.RED,
+              gl.UNSIGNED_BYTE,
+              src,
+            );
+          else
+            gl.texImage2D(
+              gl.TEXTURE_2D,
+              0,
+              gl.R8,
+              1,
+              1,
+              0,
+              gl.RED,
+              gl.UNSIGNED_BYTE,
+              new Uint8Array([0]),
+            );
+          gl.pixelStorei(
+            gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,
+            gl.BROWSER_DEFAULT_WEBGL,
+          );
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.activeTexture(gl.TEXTURE0);
+          return t;
+        }
+        function setFlood(on) {
+          var btn = document.getElementById("bFlood");
+          if (on && !floodReady) {
+            note("浸水想定を読み込み中…");
+            loadScript("hiraka-flood.js", function () {
+              var F = window.HIRAKA_FLOOD,
+                io = new Image(),
+                ii = new Image(),
+                n = 2;
+              function one() {
+                if (--n) return;
+                texFO = idxTex(io);
+                texFI = idxTex(ii);
+                floodReady = true;
+                note("");
+                setFlood(true);
+              }
+              io.onload = ii.onload = one;
+              io.src = F.outer;
+              ii.src = F.inner;
+            });
+            return;
+          }
+          floodOn = on ? 1 : 0;
+          btn.classList.toggle("on", !!on);
+          document.getElementById("legend").style.display = on
+            ? "block"
+            : "none";
         }
 
         function photoTex(im, big) {
@@ -1353,6 +1734,8 @@
 
           texPO = photoTex(imgs.outer);
           texPI = photoTex(imgs.inner, true);
+          texPI2 = texPI;
+          texFO = texFI = idxTex(null);
 
           // 町の範囲（赤=町の中、緑=境界線）を絵として用意
           var M = 2048,
@@ -1589,6 +1972,44 @@
             lastTouch = -1e9;
           },
         );
+        Array.prototype.forEach.call(
+          document.querySelectorAll("button[data-era]"),
+          function (b) {
+            b.addEventListener("click", function () {
+              if (ready) setEra(b.getAttribute("data-era"));
+            });
+          },
+        );
+        document.getElementById("bWipe").addEventListener("click", function () {
+          if (ready) setWipe(!wipeOn);
+        });
+        document
+          .getElementById("bFlood")
+          .addEventListener("click", function () {
+            if (ready) setFlood(!floodOn);
+          });
+        syncEra();
+        (function () {
+          var knob = document.getElementById("knob"),
+            wp = document.getElementById("wipe"),
+            held = false;
+          knob.addEventListener("pointerdown", function (e) {
+            knob.setPointerCapture(e.pointerId);
+            held = true;
+            e.preventDefault();
+          });
+          knob.addEventListener("pointermove", function (e) {
+            if (!held) return;
+            wipeFrac = Math.min(0.97, Math.max(0.03, e.clientX / innerWidth));
+            wp.style.left = (wipeFrac * 100).toFixed(2) + "%";
+            lastTouch = performance.now();
+          });
+          function rel() {
+            held = false;
+          }
+          knob.addEventListener("pointerup", rel);
+          knob.addEventListener("pointercancel", rel);
+        })();
         function goView(to, dur) {
           var db = ((((to.b - cam.b) % 360) + 540) % 360) - 180;
           tween = {
@@ -1679,6 +2100,20 @@
           gl.activeTexture(gl.TEXTURE5);
           gl.bindTexture(gl.TEXTURE_2D, texMask);
           gl.uniform1i(P.u.uMask, 5);
+          gl.activeTexture(gl.TEXTURE6);
+          gl.bindTexture(gl.TEXTURE_2D, texPI2);
+          gl.uniform1i(P.u.uPI2, 6);
+          gl.activeTexture(gl.TEXTURE7);
+          gl.bindTexture(gl.TEXTURE_2D, texFO);
+          gl.uniform1i(P.u.uFO, 7);
+          gl.activeTexture(gl.TEXTURE8);
+          gl.bindTexture(gl.TEXTURE_2D, texFI);
+          gl.uniform1i(P.u.uFI, 8);
+          gl.uniform1f(P.u.uEra, eraCur);
+          gl.uniform1f(P.u.uWipe, wipeOn ? wipeFrac * canvas.width : -1);
+          gl.uniform1f(P.u.uGain2, eraSel ? ERAS[eraSel].gain : 1);
+          gl.uniform1f(P.u.uSat2, eraSel ? ERAS[eraSel].sat : 1);
+          gl.uniform1f(P.u.uFlood, floodCur);
           gl.activeTexture(gl.TEXTURE2);
           gl.bindTexture(gl.TEXTURE_2D, shCur.tex);
           gl.uniform1i(P.u.uSh, 2);
@@ -1745,6 +2180,10 @@
             cam.b += 2.2 * dt;
           }
           photoCur += (photoOn - photoCur) * Math.min(1, dt * 4);
+          eraCur += (eraOn - eraCur) * Math.min(1, dt * 3.5);
+          if (Math.abs(eraOn - eraCur) < 0.004) eraCur = eraOn;
+          floodCur += (floodOn - floodCur) * Math.min(1, dt * 4);
+          if (floodCur < 0.004) floodCur = 0;
           borderCur +=
             (borderOn * Math.min(1, rise * 1.2) - borderCur) *
             Math.min(1, dt * 4);
@@ -1828,7 +2267,9 @@
             gl.drawArrays(gl.TRIANGLE_STRIP, i * wall.per, wall.per);
 
           // 建物（先に地面へ落ちる影、次に本体）
-          if (bld && bldOn && bRise > 0.001) {
+          var bKeep = wipeOn ? 1 : 1 - eraCur;
+          BS *= bKeep;
+          if (bld && bldOn && bRise > 0.001 && bKeep > 0.03) {
             gl.useProgram(bprog.p);
             bindCommon(bprog, sun);
             gl.uniform3fv(bprog.u.uSunV, sun);
