@@ -377,10 +377,18 @@
       #wipe .tag.r {
         left: 16px;
       }
-      .legend {
+      .legends {
+        z-index: 2;
         position: fixed;
         right: 34px;
         top: 124px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: calc(100vh - 400px);
+        overflow-y: auto;
+      }
+      .legend {
         width: 262px;
         padding: 14px 16px;
         background: rgba(10, 10, 11, 0.74);
@@ -419,9 +427,12 @@
           left: 18px;
           top: 140px;
         }
-        .legend {
+        .legends {
           right: 12px;
           top: 86px;
+          max-height: calc(100vh - 470px);
+        }
+        .legend {
           width: 214px;
           padding: 10px 12px;
         }
@@ -484,6 +495,26 @@
 
     <div class="era" id="eraTag"></div>
 
+    <div class="legends">
+    <div class="legend" id="legendPop">
+      <h2>人口と高齢化（2020年 国勢調査）</h2>
+      <p style="margin: 0 0 8px; color: inherit">
+        柱の高さ＝人口　色＝65歳以上の割合
+      </p>
+      <ul>
+        <li><i style="background: #8fd3e8"></i>30% 未満</li>
+        <li><i style="background: #ffe9a8"></i>30〜35%</li>
+        <li><i style="background: #ffc66b"></i>35〜40%</li>
+        <li><i style="background: #ff9d4d"></i>40〜45%</li>
+        <li><i style="background: #ee6352"></i>45〜50%</li>
+        <li><i style="background: #b8336a"></i>50% 以上</li>
+        <li><i style="background: #8d8a84"></i>年齢が公表されていない</li>
+      </ul>
+      <p id="popNote"></p>
+      <p>
+        地区の区切りの大きさは場所によって違います（平鹿町は7つの大きな区切り、横手や十文字は細かい区切り）。柱は横手市の地区だけです。場所は、その地区で建物が集まっている所に立てています。
+      </p>
+    </div>
     <div class="legend" id="legend">
       <h2>洪水の浸水想定（想定最大規模）</h2>
       <ul>
@@ -500,6 +531,7 @@
       <p>
         色のない所が安全という意味ではありません。避難の判断は横手市のハザードマップで確かめてください。
       </p>
+    </div>
     </div>
 
     <div class="stats">
@@ -532,6 +564,7 @@
           <button id="bBorder">町の範囲</button>
           <button id="bLabel">字名</button>
           <button id="bFlood">浸水想定</button>
+          <button id="bPop">人口</button>
           <button id="bAuto">自動回転</button>
         </div>
       </div>
@@ -557,8 +590,8 @@
         ドラッグで回転・右ドラッグ（2本指）で移動・ホイール（ピンチ）で拡大<br />
         国土地理院の標高タイル・空中写真（いま／1974〜78年／1961〜69年）・地理院地図Vector（建物の外形）、e-Stat
         の境界データ、<br />
-        ハザードマップポータルサイトの洪水浸水想定区域（想定最大規模）を加工して作成<br />
-        建物の高さは種類ごとの仮の値です（実測ではありません）　版 2
+        ハザードマップポータルサイトの洪水浸水想定区域（想定最大規模）、2020年国勢調査（小地域）を加工して作成<br />
+        建物の高さは種類ごとの仮の値です（実測ではありません）　版 3
       </div>
     </div>
 
@@ -804,6 +837,32 @@
           "  o = vec4(finish(col), 1.0);\n" +
           "}\n";
 
+        // 人口の柱
+        var P_VS =
+          "#version 300 es\n" +
+          "precision highp float; precision highp sampler2D;\n" +
+          "layout(location=0) in vec2 aU; layout(location=1) in vec3 aO;\n" +
+          "layout(location=2) in vec3 aN; layout(location=3) in vec4 aC;\n" +
+          "uniform sampler2D uH; uniform mat4 uVP; uniform float uHS, uPS, uW;\n" +
+          "out vec3 vN; out vec3 vCol; out float vT;\n" +
+          HGT +
+          "void main(){\n" +
+          "  float g = max(hgt(aU), 0.0) * uHS;\n" +
+          "  float y = g + aO.z * aC.a * uPS - (1.0 - aO.z) * uW * 0.3;\n" +
+          "  vN = aN; vCol = aC.rgb; vT = aO.z;\n" +
+          "  gl_Position = uVP * vec4(aU.x - 0.5 + aO.x * uW, y, aU.y - 0.5 + aO.y * uW, 1.0);\n" +
+          "}\n";
+        var P_FS =
+          "#version 300 es\n" +
+          "precision highp float;\n" +
+          "in vec3 vN; in vec3 vCol; in float vT; uniform vec3 uSun; out vec4 o;\n" +
+          "void main(){\n" +
+          "  vec3 n = normalize(vN);\n" +
+          "  float side = 0.50 + 0.34 * max(dot(n, normalize(vec3(uSun.x, 0.0, uSun.z))), 0.0);\n" +
+          "  float sh = n.y > 0.5 ? 1.0 : side * mix(0.72, 1.0, vT);\n" +
+          "  o = vec4(vCol * sh, 1.0);\n" +
+          "}\n";
+
         var BG_VS =
           "#version 300 es\nout vec2 v; void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); v = p; gl_Position = vec4(p * 2.0 - 1.0, 0.999, 1.0); }\n";
         var BG_FS =
@@ -863,12 +922,13 @@
           return { p: p, u: u };
         }
 
-        var prog, bg, shp, bprog;
+        var prog, bg, shp, bprog, pprog;
         try {
           prog = program(VS, FS);
           bg = program(BG_VS, BG_FS);
           shp = program(BG_VS, SH_FS);
           bprog = program(B_VS, B_FS);
+          pprog = program(P_VS, P_FS);
         } catch (e) {
           fail(e.message);
           return;
@@ -1308,6 +1368,10 @@
           texFO = null,
           texFI = null,
           floodReady = false;
+        var popOn = 0,
+          popCur = 0,
+          pop = null,
+          POP_M = 0.35; // 柱の高さ：1人あたり何メートルか
         var ready = false,
           t0 = 0,
           skipRise = qs.has("still");
@@ -1416,6 +1480,7 @@
             setWipe(true);
           }
           if (qs.has("flood")) setFlood(true);
+          if (qs.has("pop")) setPop(true);
         }
 
         function note(text) {
@@ -1541,6 +1606,119 @@
           gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
           gl.activeTexture(gl.TEXTURE0);
           return t;
+        }
+        function popColor(o) {
+          if (o === null || o === undefined) return [0.553, 0.541, 0.518];
+          var C = [
+            [0.561, 0.827, 0.91],
+            [1, 0.914, 0.659],
+            [1, 0.776, 0.42],
+            [1, 0.616, 0.302],
+            [0.933, 0.388, 0.322],
+            [0.722, 0.2, 0.416],
+          ];
+          return C[Math.max(0, Math.min(5, Math.floor((o - 0.25) / 0.05)))];
+        }
+        function buildPop() {
+          var A = window.HIRAKA_POP.areas,
+            n = A.length,
+            f = new Float32Array(n * 20 * 12),
+            idx = new Uint16Array(n * 30),
+            k = 0,
+            q = 0,
+            v = 0;
+          // 面：上と4つの横。各頂点 = 地区の位置(2) 角のずれ+上か下か(3) 法線(3) 色+人口(4)
+          var FACES = [
+            [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1], [0, 1, 0]],
+            [[-1, -1, 0], [1, -1, 0], [1, -1, 1], [-1, -1, 1], [0, 0, -1]],
+            [[1, -1, 0], [1, 1, 0], [1, 1, 1], [1, -1, 1], [1, 0, 0]],
+            [[1, 1, 0], [-1, 1, 0], [-1, 1, 1], [1, 1, 1], [0, 0, 1]],
+            [[-1, 1, 0], [-1, -1, 0], [-1, -1, 1], [-1, 1, 1], [-1, 0, 0]],
+          ];
+          for (var i = 0; i < n; i++) {
+            var a = A[i],
+              c = popColor(a.o);
+            a.wu = w(a.u);
+            a.wv = w(a.v);
+            for (var fc = 0; fc < 5; fc++) {
+              var F = FACES[fc];
+              for (var j = 0; j < 4; j++) {
+                f[k++] = a.wu;
+                f[k++] = a.wv;
+                f[k++] = F[j][0];
+                f[k++] = F[j][1];
+                f[k++] = F[j][2];
+                f[k++] = F[4][0];
+                f[k++] = F[4][1];
+                f[k++] = F[4][2];
+                f[k++] = c[0];
+                f[k++] = c[1];
+                f[k++] = c[2];
+                f[k++] = a.p * POP_M;
+              }
+              idx[q++] = v;
+              idx[q++] = v + 1;
+              idx[q++] = v + 2;
+              idx[q++] = v;
+              idx[q++] = v + 2;
+              idx[q++] = v + 3;
+              v += 4;
+            }
+          }
+          var vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 48, 0);
+          gl.enableVertexAttribArray(1);
+          gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 48, 8);
+          gl.enableVertexAttribArray(2);
+          gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 48, 20);
+          gl.enableVertexAttribArray(3);
+          gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 48, 32);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+          gl.bindVertexArray(null);
+          pop = { vao: vao, count: q, areas: A };
+          // 字名の札と地区を結びつける（札に人数と割合を出す）
+          labels.forEach(function (L) {
+            for (var i = 0; i < n; i++)
+              if (A[i].t && A[i].n === "平鹿町" + L.name) L.pop = A[i];
+          });
+          document.getElementById("popNote").textContent =
+            "横手市全体では65歳以上が " +
+            (window.HIRAKA_POP.city * 100).toFixed(1) +
+            "% です。";
+        }
+        function popText(a, short) {
+          return (
+            (short ? a.n.replace(/^平鹿町/, "") : a.n) +
+            "　" +
+            a.p.toLocaleString("ja-JP") +
+            "人" +
+            (a.o === null ? "" : "・" + Math.round(a.o * 100) + "%")
+          );
+        }
+        function setPop(on) {
+          if (on && !pop) {
+            note("人口を読み込み中…");
+            loadScript("hiraka-pop.js", function () {
+              buildPop();
+              note("");
+              setPop(true);
+            });
+            return;
+          }
+          popOn = on ? 1 : 0;
+          document.getElementById("bPop").classList.toggle("on", !!on);
+          document.getElementById("legendPop").style.display = on
+            ? "block"
+            : "none";
+          labels.forEach(function (L) {
+            L.el.lastChild.textContent =
+              on && L.pop ? popText(L.pop, true) : L.name;
+          });
         }
         function setFlood(on) {
           var btn = document.getElementById("bFlood");
@@ -1800,8 +1978,17 @@
           el.appendChild(s);
           labelBox.appendChild(el);
           var at = l.name === "浅舞" && META.core ? META.core : [l.u, l.v];
-          return { el: el, u: w(at[0]), v: w(at[1]) };
+          return { el: el, u: w(at[0]), v: w(at[1]), name: l.name };
         });
+        var extra = [];
+        for (var xi = 0; xi < 12; xi++) {
+          var xe = document.createElement("div");
+          xe.className = "lbl";
+          xe.appendChild(document.createElement("i"));
+          xe.appendChild(document.createElement("span"));
+          labelBox.appendChild(xe);
+          extra.push(xe);
+        }
 
         // ───────────────────────── 操作
         var pts = new Map(),
@@ -1982,6 +2169,9 @@
         );
         document.getElementById("bWipe").addEventListener("click", function () {
           if (ready) setWipe(!wipeOn);
+        });
+        document.getElementById("bPop").addEventListener("click", function () {
+          if (ready) setPop(!popOn);
         });
         document
           .getElementById("bFlood")
@@ -2182,6 +2372,8 @@
           photoCur += (photoOn - photoCur) * Math.min(1, dt * 4);
           eraCur += (eraOn - eraCur) * Math.min(1, dt * 3.5);
           if (Math.abs(eraOn - eraCur) < 0.004) eraCur = eraOn;
+          popCur += (popOn - popCur) * Math.min(1, dt * 3);
+          if (Math.abs(popOn - popCur) < 0.004) popCur = popOn;
           floodCur += (floodOn - floodCur) * Math.min(1, dt * 4);
           if (floodCur < 0.004) floodCur = 0;
           borderCur +=
@@ -2340,13 +2532,38 @@
             gl.uniform1f(bprog.u.uShadow, 0);
             drawVis(false);
           }
+          var PS = (popCur * rise) / WORLD_M;
+          if (pop && popCur > 0.002) {
+            gl.useProgram(pprog.p);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, texH);
+            gl.uniform1i(pprog.u.uH, 0);
+            gl.uniformMatrix4fv(pprog.u.uVP, false, VPf);
+            gl.uniform3fv(pprog.u.uSun, sun);
+            gl.uniform1f(pprog.u.uHS, HS);
+            gl.uniform1f(pprog.u.uPS, PS);
+            gl.uniform1f(
+              pprog.u.uW,
+              Math.min(0.0045, Math.max(0.0012, cam.d * 0.0062)),
+            );
+            gl.bindVertexArray(pop.vao);
+            gl.drawElements(gl.TRIANGLES, pop.count, gl.UNSIGNED_SHORT, 0);
+          }
           gl.bindVertexArray(null);
 
           // 字名と方位
-          var showL = labelOn && rise > 0.98 && cam.d < 0.9 && cam.d > 0.1;
+          var showL = (labelOn || popOn) && rise > 0.98 && cam.d < 0.9 && cam.d > 0.1;
           for (i = 0; i < labels.length; i++) {
             var Lb = labels[i],
-              P = [Lb.u - 0.5, groundM(Lb.u, Lb.v) * HS, Lb.v - 0.5];
+              lu = Lb.u,
+              lv = Lb.v,
+              lh = 0;
+            if (popOn && Lb.pop) {
+              lu = Lb.pop.wu;
+              lv = Lb.pop.wv;
+              lh = Lb.pop.p * POP_M * PS;
+            }
+            var P = [lu - 0.5, groundM(lu, lv) * HS + lh, lv - 0.5];
             var cx = VP[0] * P[0] + VP[4] * P[1] + VP[8] * P[2] + VP[12],
               cy = VP[1] * P[0] + VP[5] * P[1] + VP[9] * P[2] + VP[13],
               cw = VP[3] * P[0] + VP[7] * P[1] + VP[11] * P[2] + VP[15];
@@ -2359,6 +2576,60 @@
                 "translate(" + sx.toFixed(1) + "px," + sy.toFixed(1) + "px)";
             }
             Lb.el.style.opacity = on ? 1 : 0;
+          }
+          // 寄ったときは、平鹿町以外の地区にも札を出す（近い順ではなく人口の多い順に12まで）
+          var near = [];
+          if (pop && popOn && popCur > 0.9 && cam.d < 0.36) {
+            var R2 = cam.d * cam.d * 0.5;
+            for (i = 0; i < pop.areas.length; i++) {
+              var a_ = pop.areas[i];
+              if (a_.t) continue;
+              var du = a_.wu - cam.u,
+                dv = a_.wv - cam.v;
+              if (du * du + dv * dv < R2) near.push(a_);
+            }
+            near.sort(function (x, y) {
+              return y.p - x.p;
+            });
+          }
+          // 札どうしが重ならないよう、人口の多い順に置けるものだけ置く
+          var placed = [],
+            ni = 0;
+          for (i = 0; i < extra.length; i++) {
+            var E = extra[i],
+              on2 = false;
+            while (ni < near.length && !on2) {
+              var a2 = near[ni++];
+              var Q = [
+                a2.wu - 0.5,
+                groundM(a2.wu, a2.wv) * HS + a2.p * POP_M * PS,
+                a2.wv - 0.5,
+              ];
+              var qx = VP[0] * Q[0] + VP[4] * Q[1] + VP[8] * Q[2] + VP[12],
+                qy = VP[1] * Q[0] + VP[5] * Q[1] + VP[9] * Q[2] + VP[13],
+                qw = VP[3] * Q[0] + VP[7] * Q[1] + VP[11] * Q[2] + VP[15];
+              if (qw <= 0) continue;
+              var ex_ = ((qx / qw) * 0.5 + 0.5) * cw_,
+                ey_ = (1 - ((qy / qw) * 0.5 + 0.5)) * ch_;
+              if (!(ex_ > 0 && ex_ < cw_ - 520 && ey_ > 60 && ey_ < ch_ - 150))
+                continue;
+              var hit = false;
+              for (var pi_ = 0; pi_ < placed.length && !hit; pi_++)
+                hit =
+                  Math.abs(placed[pi_][1] - ey_) < 24 &&
+                  ex_ - placed[pi_][0] < 300 &&
+                  placed[pi_][0] - ex_ < 300;
+              if (hit) continue;
+              placed.push([ex_, ey_]);
+              on2 = true;
+              if (E._a !== a2) {
+                E._a = a2;
+                E.lastChild.textContent = popText(a2, false);
+              }
+              E.style.transform =
+                "translate(" + ex_.toFixed(1) + "px," + ey_.toFixed(1) + "px)";
+            }
+            E.style.opacity = on2 ? 1 : 0;
           }
           needle.style.transform =
             "rotate(" + (-(cam.b + 180)).toFixed(1) + "deg)";
